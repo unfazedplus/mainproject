@@ -6,8 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 // https://vite.dev/config/
 export default defineConfig({
   server: { 
-    port: 3001,
-    https: false // Set to true for HTTPS in production
+    port: 3001
   },
   plugins: [
     tailwindcss(),
