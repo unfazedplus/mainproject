@@ -12,15 +12,15 @@ export function StatsGrid({ stats }: StatsGridProps) {
           <div className="flex items-center justify-between mb-4">
             <div className={`p-3 rounded-xl ${
               index === 0 ? 'bg-orange-100' :
-              index === 1 ? 'bg-violet-100' :
+              index === 1 ? 'bg-teal-100' :
               index === 2 ? 'bg-orange-100' :
-              'bg-violet-100'
+              'bg-teal-100'
             }`}>
               <stat.icon className={`w-6 h-6 ${
                 index === 0 ? 'text-orange-500' :
-                index === 1 ? 'text-violet-500' :
+                index === 1 ? 'text-teal-500' :
                 index === 2 ? 'text-orange-500' :
-                'text-violet-500'
+                'text-teal-500'
               }`} />
             </div>
             <span className="text-sm font-medium text-green-600 bg-green-100 px-3 py-1 rounded-full">

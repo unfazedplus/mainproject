@@ -187,7 +187,7 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
               <textarea
                 value={surveyData.feedback}
                 onChange={(e) => setSurveyData({ ...surveyData, feedback: e.target.value })}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
                 placeholder="Share your thoughts..."
                 rows={4}
               />
@@ -200,7 +200,7 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
               <textarea
                 value={surveyData.improvements}
                 onChange={(e) => setSurveyData({ ...surveyData, improvements: e.target.value })}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
                 placeholder="Your suggestions..."
                 rows={4}
               />

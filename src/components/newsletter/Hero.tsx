@@ -50,7 +50,7 @@ export function Hero() {
             </div>
             <div className="text-center">
               <div className="flex items-center justify-center mb-2">
-                <MessageCircle className="w-6 h-6 text-violet-500 mr-2" />
+                <MessageCircle className="w-6 h-6 text-teal-500 mr-2" />
                 <span className="text-2xl sm:text-3xl font-bold text-ink">1.2K</span>
               </div>
               <span className="text-sm text-ink-secondary">Posts Shared</span>
@@ -83,7 +83,7 @@ export function Hero() {
             
             <div className="bg-surface border border-line p-6 rounded-xl shadow-custom transform -rotate-1 hover:rotate-0 transition-transform duration-300 ml-8">
               <div className="flex items-center mb-4">
-                <div className="w-10 h-10 bg-violet-500 rounded-full"></div>
+                <div className="w-10 h-10 bg-teal-500 rounded-full"></div>
                 <div className="ml-3">
                   <div className="h-3 bg-surface-secondary rounded w-20 mb-1"></div>
                   <div className="h-2 bg-surface-tertiary rounded w-14"></div>
@@ -99,8 +99,8 @@ export function Hero() {
           <div className="absolute -top-4 -right-4 w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center animate-bounce-gentle">
             <MessageCircle size={24} className="text-orange-500" />
           </div>
-          <div className="absolute -bottom-4 -left-4 w-12 h-12 bg-violet-100 rounded-full flex items-center justify-center animate-bounce-gentle" style={{animationDelay: '1s'}}>
-            <TrendingUp size={24} className="text-violet-500" />
+          <div className="absolute -bottom-4 -left-4 w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center animate-bounce-gentle" style={{animationDelay: '1s'}}>
+            <TrendingUp size={24} className="text-teal-500" />
           </div>
         </div>
       </div>

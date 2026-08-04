@@ -94,7 +94,7 @@ export function NewsletterCard({
           {newsletter.tags.map((tag, index) => (
             <span 
               key={index} 
-              className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-violet-100 text-violet-500 hover:bg-purple-200 transition-colors duration-200 cursor-pointer"
+              className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-teal-100 text-teal-500 hover:bg-purple-200 transition-colors duration-200 cursor-pointer"
             >
               #{tag}
             </span>
@@ -141,7 +141,7 @@ export function NewsletterCard({
             onClick={onToggleBookmark}
             className={`p-1 sm:p-2 rounded-lg sm:rounded-xl transition-all duration-200 ${
               isBookmarked 
-                ? 'bg-violet-100 text-violet-500' 
+                ? 'bg-teal-100 text-teal-500' 
                 : 'hover:bg-surface-secondary text-ink-secondary'
             }`}
           >

@@ -104,7 +104,7 @@ export function CreatePostView({
                 type="text"
                 value={newPost.tags}
                 onChange={(e) => setNewPost({ ...newPost, tags: e.target.value })}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
                 placeholder="news, update, feature (comma separated)"
               />
             </div>

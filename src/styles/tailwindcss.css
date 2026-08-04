@@ -13,16 +13,16 @@
   --color-orange-800: #9a3412;
   --color-orange-900: #7c2d12;
 
-  --color-violet-50: #faf5ff;
-  --color-violet-100: #f3e8ff;
-  --color-violet-200: #e9d5ff;
-  --color-violet-300: #d8b4fe;
-  --color-violet-400: #c084fc;
-  --color-violet-500: #a855f7;
-  --color-violet-600: #9333ea;
-  --color-violet-700: #7c3aed;
-  --color-violet-800: #6b21a8;
-  --color-violet-900: #581c87;
+  --color-teal-50: #f0fdfa;
+  --color-teal-100: #ccfbf1;
+  --color-teal-200: #99f6e4;
+  --color-teal-300: #5eead4;
+  --color-teal-400: #2dd4bf;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e;
+  --color-teal-800: #115e59;
+  --color-teal-900: #134e4a;
 
   --color-surface: #ffffff;
   --color-surface-secondary: #f8fafc;
@@ -58,16 +58,16 @@ html.dark {
   --color-orange-800: var(--color-orange-800);
   --color-orange-900: var(--color-orange-900);
 
-  --color-violet-50: var(--color-violet-50);
-  --color-violet-100: var(--color-violet-100);
-  --color-violet-200: var(--color-violet-200);
-  --color-violet-300: var(--color-violet-300);
-  --color-violet-400: var(--color-violet-400);
-  --color-violet-500: var(--color-violet-500);
-  --color-violet-600: var(--color-violet-600);
-  --color-violet-700: var(--color-violet-700);
-  --color-violet-800: var(--color-violet-800);
-  --color-violet-900: var(--color-violet-900);
+  --color-teal-50: var(--color-teal-50);
+  --color-teal-100: var(--color-teal-100);
+  --color-teal-200: var(--color-teal-200);
+  --color-teal-300: var(--color-teal-300);
+  --color-teal-400: var(--color-teal-400);
+  --color-teal-500: var(--color-teal-500);
+  --color-teal-600: var(--color-teal-600);
+  --color-teal-700: var(--color-teal-700);
+  --color-teal-800: var(--color-teal-800);
+  --color-teal-900: var(--color-teal-900);
 
   --color-surface: var(--color-surface);
   --color-surface-secondary: var(--color-surface-secondary);
@@ -106,7 +106,7 @@ html.dark {
 }
 
 .gradient-orange-purple {
-  background: linear-gradient(135deg, var(--color-orange-600), var(--color-orange-400));
+  background: linear-gradient(135deg, var(--color-orange-600), var(--color-teal-500));
 }
 .gradient-orange-light {
   background: linear-gradient(135deg, var(--color-orange-100), var(--color-orange-50));

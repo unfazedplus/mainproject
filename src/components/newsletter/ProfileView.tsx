@@ -107,7 +107,7 @@ export function ProfileView({
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Calendar className="w-5 h-5 text-violet-500" />
+              <Calendar className="w-5 h-5 text-teal-500" />
               <div>
                 <p className="text-sm text-ink-muted">Joined</p>
                 <p className="font-medium text-ink">{userProfile.joinedDate}</p>
@@ -132,7 +132,7 @@ export function ProfileView({
               <div className="text-sm text-ink-muted">Posts Created</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-violet-500">24</div>
+              <div className="text-2xl font-bold text-teal-500">24</div>
               <div className="text-sm text-ink-muted">Comments</div>
             </div>
             <div className="text-center">
@@ -147,7 +147,7 @@ export function ProfileView({
       {bookmarkedNewsletters.length > 0 && (
         <div className="mt-8 bg-surface border border-line rounded-xl p-6 shadow-custom">
           <h2 className="text-xl font-semibold text-ink mb-6 flex items-center gap-2">
-            <Bookmark className="w-5 h-5 text-violet-500" />
+            <Bookmark className="w-5 h-5 text-teal-500" />
             Bookmarked Posts ({bookmarkedNewsletters.length})
           </h2>
           <div className="grid gap-4">
@@ -197,9 +197,9 @@ export function ProfileView({
           </button>
           <button 
             onClick={() => setCurrentView('settings')}
-            className="flex items-center gap-3 p-4 border border-line rounded-xl hover:border-violet-500 hover:bg-violet-100 transition-colors"
+            className="flex items-center gap-3 p-4 border border-line rounded-xl hover:border-teal-500 hover:bg-teal-100 transition-colors"
           >
-            <Settings className="w-5 h-5 text-violet-500" />
+            <Settings className="w-5 h-5 text-teal-500" />
             <span className="font-medium text-ink">Account Settings</span>
           </button>
           <button 

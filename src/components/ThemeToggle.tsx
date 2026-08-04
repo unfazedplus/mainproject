@@ -38,7 +38,7 @@ export function ThemeToggle({ accountSettings, setAccountSettings, className = '
       aria-label={`Switch to ${accountSettings.theme === 'light' ? 'dark' : 'light'} mode`}
     >
       {accountSettings.theme === 'light' ? (
-        <Moon size={18} className="text-violet-500" />
+        <Moon size={18} className="text-teal-500" />
       ) : (
         <Sun size={18} className="text-orange-500" />
       )}

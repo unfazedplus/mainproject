@@ -241,14 +241,14 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
 
             <div>
               <label className="flex items-center gap-2 text-sm font-medium text-ink mb-2">
-                <Mail className="w-4 h-4 text-violet-500" />
+                <Mail className="w-4 h-4 text-teal-500" />
                 Email Address
               </label>
               <input
                 type="email"
                 value={editedProfile.email}
                 onChange={(e) => setEditedProfile({...editedProfile, email: e.target.value})}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
                 placeholder="your.email@company.com"
               />
             </div>
@@ -304,13 +304,13 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
 
             <div>
               <label className="flex items-center gap-2 text-sm font-medium text-ink mb-2">
-                <Calendar className="w-4 h-4 text-violet-500" />
+                <Calendar className="w-4 h-4 text-teal-500" />
                 Department
               </label>
               <select
                 value={editedProfile.department}
                 onChange={(e) => setEditedProfile({...editedProfile, department: e.target.value})}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
               >
                 <option value="Product Team">Product Team</option>
                 <option value="Engineering">Engineering</option>

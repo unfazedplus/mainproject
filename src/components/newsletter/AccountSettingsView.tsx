@@ -94,7 +94,7 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
           {/* Notification Settings */}
           <div className="bg-surface border border-line rounded-xl p-6 shadow-custom">
             <h3 className="text-xl font-semibold text-ink mb-6 flex items-center gap-2">
-              <Bell className="w-5 h-5 text-violet-500" />
+              <Bell className="w-5 h-5 text-teal-500" />
               Notifications
             </h3>
             <div className="space-y-6">
