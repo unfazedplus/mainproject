@@ -53,6 +53,7 @@ export function Header({ accountSettings, setAccountSettings, searchQuery, setSe
               <ThemeToggle 
                 accountSettings={accountSettings} 
                 setAccountSettings={setAccountSettings}
+                  compact
               />
             )}
             
