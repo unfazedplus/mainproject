@@ -62,8 +62,8 @@ export function FeedbackView({
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
             <div className="text-6xl mb-4">✨</div>
-            <h2 className="text-2xl font-bold text-primary mb-2">Thank You!</h2>
-            <p className="text-secondary">Your feedback has been submitted successfully.</p>
+            <h2 className="text-2xl font-bold text-ink mb-2">Thank You!</h2>
+            <p className="text-ink-secondary">Your feedback has been submitted successfully.</p>
           </div>
         </div>
       </ThemeWrapper>
@@ -84,25 +84,25 @@ export function FeedbackView({
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="mb-8">
           <button 
-            className="mb-4 px-4 py-2 bg-orange-primary hover:bg-orange-600 text-white rounded-xl transition-colors shadow-custom"
+            className="mb-4 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors shadow-custom"
             onClick={() => setCurrentView('home')}
           >
             ← Back to Home
           </button>
-          <h1 className="text-3xl font-bold text-primary mb-2">Share Your Thoughts</h1>
-          <p className="text-secondary">We value your feedback to improve our services</p>
+          <h1 className="text-3xl font-bold text-ink mb-2">Share Your Thoughts</h1>
+          <p className="text-ink-secondary">We value your feedback to improve our services</p>
         </div>
 
-        <div className="bg-primary border border-custom rounded-xl p-8 shadow-custom">
+        <div className="bg-surface border border-line rounded-xl p-8 shadow-custom">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-primary mb-2">
+                <label className="block text-sm font-medium text-ink mb-2">
                   Name *
                 </label>
                 <input
                   type="text"
-                  className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-orange-primary focus:border-orange-primary transition-all duration-200"
+                  className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
                   placeholder="Your name"
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
@@ -111,12 +111,12 @@ export function FeedbackView({
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-primary mb-2">
+                <label className="block text-sm font-medium text-ink mb-2">
                   Email *
                 </label>
                 <input
                   type="email"
-                  className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-orange-primary focus:border-orange-primary transition-all duration-200"
+                  className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
                   placeholder="your.email@company.com"
                   value={formData.email}
                   onChange={(e) => setFormData({...formData, email: e.target.value})}
@@ -126,7 +126,7 @@ export function FeedbackView({
             </div>
             
             <div>
-              <label className="block text-sm font-medium text-primary mb-3">
+              <label className="block text-sm font-medium text-ink mb-3">
                 How would you rate our platform? *
               </label>
               <div className="flex items-center gap-2">
@@ -135,7 +135,7 @@ export function FeedbackView({
                     key={star}
                     type="button"
                     className={`p-1 transition-colors ${
-                      star <= formData.rating ? 'text-yellow-400' : 'text-muted'
+                      star <= formData.rating ? 'text-yellow-400' : 'text-ink-muted'
                     }`}
                     onClick={() => setFormData({...formData, rating: star})}
                   >
@@ -143,7 +143,7 @@ export function FeedbackView({
                   </button>
                 ))}
                 {formData.rating > 0 && (
-                  <span className="ml-3 text-sm font-medium text-secondary">
+                  <span className="ml-3 text-sm font-medium text-ink-secondary">
                     {['Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][formData.rating - 1]}
                   </span>
                 )}
@@ -151,11 +151,11 @@ export function FeedbackView({
             </div>
             
             <div>
-              <label className="block text-sm font-medium text-primary mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 Category *
               </label>
               <select
-                className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-orange-primary focus:border-orange-primary transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
                 value={formData.category}
                 onChange={(e) => setFormData({...formData, category: e.target.value as FeedbackData['category']})}
                 required
@@ -168,11 +168,11 @@ export function FeedbackView({
             </div>
             
             <div>
-              <label className="block text-sm font-medium text-primary mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 Tell us more about your experience
               </label>
               <textarea
-                className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-orange-primary focus:border-orange-primary transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
                 rows={4}
                 placeholder="Please share your thoughts, suggestions, or issues..."
                 value={formData.comment}

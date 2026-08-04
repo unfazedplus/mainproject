@@ -153,7 +153,7 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
   return (
     <ThemeWrapper>
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-primary/95 backdrop-blur-md border-b border-custom shadow-custom">
+      <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line shadow-custom">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -161,7 +161,7 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
                 <Logo className="w-14 h-14" />
               </button>
               <div className="w-px h-4 sm:h-6 bg-gray-300 dark:bg-gray-600"></div>
-              <span className="text-xs sm:text-sm md:text-lg font-semibold text-primary truncate">Edit Profile</span>
+              <span className="text-xs sm:text-sm md:text-lg font-semibold text-ink truncate">Edit Profile</span>
             </div>
             <div className="flex items-center space-x-3">
               <ThemeToggle 
@@ -178,7 +178,7 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
               <button 
                 type="button" 
                 onClick={handleSave} 
-                className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 bg-orange-primary hover:bg-orange-600 text-white rounded-lg sm:rounded-xl text-xs sm:text-sm transition-colors shadow-custom"
+                className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg sm:rounded-xl text-xs sm:text-sm transition-colors shadow-custom"
               >
                 <Save className="w-3 h-3 sm:w-4 sm:h-4" />
                 <span className="hidden xs:inline">Save</span><span className="hidden sm:inline"> Changes</span>
@@ -189,7 +189,7 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
       </header>
 
       <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-primary border border-custom rounded-xl p-8 shadow-custom">
+        <div className="bg-surface border border-line rounded-xl p-8 shadow-custom">
           {/* Profile Picture Section */}
           <div className="text-center mb-8">
             <div className="relative inline-block">
@@ -204,7 +204,7 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
                   <User className="w-16 h-16 text-white" />
                 </div>
               )}
-              <label className="absolute bottom-0 right-0 w-10 h-10 bg-orange-primary hover:bg-orange-600 rounded-full flex items-center justify-center cursor-pointer transition-colors shadow-custom">
+              <label className="absolute bottom-0 right-0 w-10 h-10 bg-orange-500 hover:bg-orange-600 rounded-full flex items-center justify-center cursor-pointer transition-colors shadow-custom">
                 <Camera className="w-5 h-5 text-white" />
                 <input
                   type="file"
@@ -215,7 +215,7 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
                 />
               </label>
             </div>
-            <p className="text-sm text-muted mt-3">
+            <p className="text-sm text-ink-muted mt-3">
               Click the camera icon to upload a new picture
             </p>
             {fileError && (
@@ -226,41 +226,41 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
           {/* Edit Form */}
           <div className="space-y-6">
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-primary mb-2">
-                <User className="w-4 h-4 text-orange-primary" />
+              <label className="flex items-center gap-2 text-sm font-medium text-ink mb-2">
+                <User className="w-4 h-4 text-orange-500" />
                 Full Name
               </label>
               <input
                 type="text"
                 value={editedProfile.name}
                 onChange={(e) => setEditedProfile({...editedProfile, name: e.target.value})}
-                className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-orange-primary focus:border-orange-primary transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
                 placeholder="Enter your full name"
               />
             </div>
 
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-primary mb-2">
-                <Mail className="w-4 h-4 text-purple-primary" />
+              <label className="flex items-center gap-2 text-sm font-medium text-ink mb-2">
+                <Mail className="w-4 h-4 text-violet-500" />
                 Email Address
               </label>
               <input
                 type="email"
                 value={editedProfile.email}
                 onChange={(e) => setEditedProfile({...editedProfile, email: e.target.value})}
-                className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-purple-primary focus:border-purple-primary transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all duration-200"
                 placeholder="your.email@company.com"
               />
             </div>
 
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-primary mb-2">
-                <MapPin className="w-4 h-4 text-orange-primary" />
+              <label className="flex items-center gap-2 text-sm font-medium text-ink mb-2">
+                <MapPin className="w-4 h-4 text-orange-500" />
                 Location
               </label>
               <div className="relative">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-ink-muted" />
                   <input
                     type="text"
                     value={locationSearch}
@@ -272,29 +272,29 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
                       searchLocations(value);
                     }}
                     onFocus={() => setShowLocationSuggestions(true)}
-                    className="w-full pl-10 pr-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-orange-primary focus:border-orange-primary transition-all duration-200"
+                    className="w-full pl-10 pr-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
                     placeholder="Search for your location"
                   />
                 </div>
                 {isSearchingLocation && (
-                  <div className="absolute top-full left-0 right-0 bg-primary border border-custom rounded-xl mt-1 p-3 text-sm text-muted shadow-custom">
+                  <div className="absolute top-full left-0 right-0 bg-surface border border-line rounded-xl mt-1 p-3 text-sm text-ink-muted shadow-custom">
                     Searching...
                   </div>
                 )}
                 {showLocationSuggestions && locationSuggestions.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 bg-primary border border-custom rounded-xl mt-1 shadow-custom z-10">
+                  <div className="absolute top-full left-0 right-0 bg-surface border border-line rounded-xl mt-1 shadow-custom z-10">
                     {locationSuggestions.map((location, index) => (
                       <button
                         key={index}
-                        className="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-secondary transition-colors first:rounded-t-xl last:rounded-b-xl"
+                        className="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-surface-secondary transition-colors first:rounded-t-xl last:rounded-b-xl"
                         onClick={() => {
                           setEditedProfile({...editedProfile, location});
                           setLocationSearch(location);
                           setShowLocationSuggestions(false);
                         }}
                       >
-                        <MapPin className="w-4 h-4 text-muted" />
-                        <span className="text-primary">{location}</span>
+                        <MapPin className="w-4 h-4 text-ink-muted" />
+                        <span className="text-ink">{location}</span>
                       </button>
                     ))}
                   </div>
@@ -303,14 +303,14 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
             </div>
 
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-primary mb-2">
-                <Calendar className="w-4 h-4 text-purple-primary" />
+              <label className="flex items-center gap-2 text-sm font-medium text-ink mb-2">
+                <Calendar className="w-4 h-4 text-violet-500" />
                 Department
               </label>
               <select
                 value={editedProfile.department}
                 onChange={(e) => setEditedProfile({...editedProfile, department: e.target.value})}
-                className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-purple-primary focus:border-purple-primary transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all duration-200"
               >
                 <option value="Product Team">Product Team</option>
                 <option value="Engineering">Engineering</option>

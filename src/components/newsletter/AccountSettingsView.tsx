@@ -35,7 +35,7 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
     <button
       type="button"
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-        checked ? 'bg-orange-primary' : 'bg-secondary'
+        checked ? 'bg-orange-500' : 'bg-surface-secondary'
       }`}
       onClick={onChange}
     >
@@ -50,7 +50,7 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
   return (
     <ThemeWrapper>
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-primary/95 backdrop-blur-md border-b border-custom shadow-custom">
+      <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line shadow-custom">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -58,11 +58,11 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
                 <Logo className="w-14 h-14" />
               </button>
               <div className="hidden sm:block w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
-              <span className="hidden sm:block text-lg font-semibold text-primary">Account Settings</span>
+              <span className="hidden sm:block text-lg font-semibold text-ink">Account Settings</span>
             </div>
             <button 
               onClick={() => setCurrentView('profile')} 
-              className="flex items-center gap-2 px-4 py-2 bg-orange-primary hover:bg-orange-600 text-white rounded-xl transition-colors shadow-custom"
+              className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors shadow-custom"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Profile
@@ -74,15 +74,15 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="space-y-8">
           {/* Theme Settings */}
-          <div className="bg-primary border border-custom rounded-xl p-6 shadow-custom">
-            <h3 className="text-xl font-semibold text-primary mb-6 flex items-center gap-2">
-              <Sun className="w-5 h-5 text-orange-primary" />
+          <div className="bg-surface border border-line rounded-xl p-6 shadow-custom">
+            <h3 className="text-xl font-semibold text-ink mb-6 flex items-center gap-2">
+              <Sun className="w-5 h-5 text-orange-500" />
               Appearance
             </h3>
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-medium text-primary">Theme</p>
-                <p className="text-sm text-muted">Choose between light and dark mode</p>
+                <p className="font-medium text-ink">Theme</p>
+                <p className="text-sm text-ink-muted">Choose between light and dark mode</p>
               </div>
               <ThemeToggle 
                 accountSettings={accountSettings} 
@@ -92,18 +92,18 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
           </div>
 
           {/* Notification Settings */}
-          <div className="bg-primary border border-custom rounded-xl p-6 shadow-custom">
-            <h3 className="text-xl font-semibold text-primary mb-6 flex items-center gap-2">
-              <Bell className="w-5 h-5 text-purple-primary" />
+          <div className="bg-surface border border-line rounded-xl p-6 shadow-custom">
+            <h3 className="text-xl font-semibold text-ink mb-6 flex items-center gap-2">
+              <Bell className="w-5 h-5 text-violet-500" />
               Notifications
             </h3>
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Mail className="w-5 h-5 text-muted" />
+                  <Mail className="w-5 h-5 text-ink-muted" />
                   <div>
-                    <p className="font-medium text-primary">Email Notifications</p>
-                    <p className="text-sm text-muted">Receive updates via email</p>
+                    <p className="font-medium text-ink">Email Notifications</p>
+                    <p className="text-sm text-ink-muted">Receive updates via email</p>
                   </div>
                 </div>
                 <ToggleSwitch
@@ -114,10 +114,10 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Smartphone className="w-5 h-5 text-muted" />
+                  <Smartphone className="w-5 h-5 text-ink-muted" />
                   <div>
-                    <p className="font-medium text-primary">Push Notifications</p>
-                    <p className="text-sm text-muted">Get notified on your device</p>
+                    <p className="font-medium text-ink">Push Notifications</p>
+                    <p className="text-sm text-ink-muted">Get notified on your device</p>
                   </div>
                 </div>
                 <ToggleSwitch
@@ -128,10 +128,10 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Bell className="w-5 h-5 text-muted" />
+                  <Bell className="w-5 h-5 text-ink-muted" />
                   <div>
-                    <p className="font-medium text-primary">Newsletter Updates</p>
-                    <p className="text-sm text-muted">Weekly newsletter digest</p>
+                    <p className="font-medium text-ink">Newsletter Updates</p>
+                    <p className="text-sm text-ink-muted">Weekly newsletter digest</p>
                   </div>
                 </div>
                 <ToggleSwitch
@@ -143,18 +143,18 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
           </div>
 
           {/* Privacy Settings */}
-          <div className="bg-primary border border-custom rounded-xl p-6 shadow-custom">
-            <h3 className="text-xl font-semibold text-primary mb-6 flex items-center gap-2">
-              <Shield className="w-5 h-5 text-orange-primary" />
+          <div className="bg-surface border border-line rounded-xl p-6 shadow-custom">
+            <h3 className="text-xl font-semibold text-ink mb-6 flex items-center gap-2">
+              <Shield className="w-5 h-5 text-orange-500" />
               Privacy
             </h3>
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Eye className="w-5 h-5 text-muted" />
+                  <Eye className="w-5 h-5 text-ink-muted" />
                   <div>
-                    <p className="font-medium text-primary">Profile Visibility</p>
-                    <p className="text-sm text-muted">Make your profile visible to others</p>
+                    <p className="font-medium text-ink">Profile Visibility</p>
+                    <p className="text-sm text-ink-muted">Make your profile visible to others</p>
                   </div>
                 </div>
                 <ToggleSwitch
@@ -165,10 +165,10 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <EyeOff className="w-5 h-5 text-muted" />
+                  <EyeOff className="w-5 h-5 text-ink-muted" />
                   <div>
-                    <p className="font-medium text-primary">Show Activity</p>
-                    <p className="text-sm text-muted">Display your activity to others</p>
+                    <p className="font-medium text-ink">Show Activity</p>
+                    <p className="text-sm text-ink-muted">Display your activity to others</p>
                   </div>
                 </div>
                 <ToggleSwitch

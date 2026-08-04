@@ -38,8 +38,8 @@ export function MainContent({
       </div>
       
       {searchQuery && (
-        <div className="mb-6 p-4 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg">
-          <p className="text-sm text-primary-700 dark:text-primary-300">
+        <div className="mb-6 p-4 bg-surface-50 dark:bg-surface-900/20 border border-primary-200 dark:border-primary-800 rounded-lg">
+          <p className="text-sm text-ink-700 dark:text-ink-300">
             {filteredNewsletters.length === 0 
               ? `No posts found matching "${searchQuery}"` 
               : `Found ${filteredNewsletters.length} post${filteredNewsletters.length === 1 ? '' : 's'} matching "${searchQuery}"`

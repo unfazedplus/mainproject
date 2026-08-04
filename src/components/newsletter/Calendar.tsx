@@ -64,7 +64,7 @@ export function Calendar() {
               ? 'bg-orange-500 text-white font-semibold' 
               : isSelected(day)
               ? 'bg-purple-500 text-white font-semibold'
-              : 'hover:bg-secondary text-primary'
+              : 'hover:bg-surface-secondary text-ink'
           }`}
           onClick={() => selectDate(day)}
         >
@@ -77,28 +77,28 @@ export function Calendar() {
   };
 
   return (
-    <div className="bg-primary border border-custom p-3 sm:p-6 rounded-lg sm:rounded-xl shadow-custom">
+    <div className="bg-surface border border-line p-3 sm:p-6 rounded-lg sm:rounded-xl shadow-custom">
       <div className="flex items-center justify-between mb-4">
         <button 
-          className="p-1 sm:p-2 hover:bg-secondary rounded-lg transition-colors duration-200"
+          className="p-1 sm:p-2 hover:bg-surface-secondary rounded-lg transition-colors duration-200"
           onClick={previousMonth}
         >
-          <ChevronLeft className="w-3 h-3 sm:w-4 sm:h-4 text-muted" />
+          <ChevronLeft className="w-3 h-3 sm:w-4 sm:h-4 text-ink-muted" />
         </button>
-        <h3 className="text-sm sm:text-lg font-semibold text-primary">
+        <h3 className="text-sm sm:text-lg font-semibold text-ink">
           {monthNames[currentMonth]} {currentYear}
         </h3>
         <button 
-          className="p-1 sm:p-2 hover:bg-secondary rounded-lg transition-colors duration-200"
+          className="p-1 sm:p-2 hover:bg-surface-secondary rounded-lg transition-colors duration-200"
           onClick={nextMonth}
         >
-          <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4 text-muted" />
+          <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4 text-ink-muted" />
         </button>
       </div>
       
       <div className="grid grid-cols-7 gap-1 mb-2">
         {dayNames.map(day => (
-          <div key={day} className="w-6 h-6 sm:w-8 sm:h-8 text-xs font-medium text-muted flex items-center justify-center">
+          <div key={day} className="w-6 h-6 sm:w-8 sm:h-8 text-xs font-medium text-ink-muted flex items-center justify-center">
             {day}
           </div>
         ))}

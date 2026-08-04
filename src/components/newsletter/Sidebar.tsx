@@ -32,71 +32,71 @@ export function Sidebar() {
       {/* Sidebar */}
       <div className={`w-80 space-y-6 transition-all duration-500 ease-in-out ${
         isMobileMenuOpen 
-          ? 'fixed top-0 right-0 h-full bg-primary border-l border-custom z-50 p-4 overflow-y-auto transform translate-x-0 animate-slide-in' 
+          ? 'fixed top-0 right-0 h-full bg-surface border-l border-line z-50 p-4 overflow-y-auto transform translate-x-0 animate-slide-in' 
           : 'fixed top-0 right-0 h-full transform translate-x-full lg:static lg:block lg:transform-none lg:translate-x-0'
       }`}>
-      <div className="bg-primary border border-custom p-6 rounded-xl shadow-custom">
-        <h3 className="text-lg font-semibold text-primary mb-4">Quick Actions</h3>
+      <div className="bg-surface border border-line p-6 rounded-xl shadow-custom">
+        <h3 className="text-lg font-semibold text-ink mb-4">Quick Actions</h3>
         <div className="space-y-2">
-          <button className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-secondary text-secondary transition-all duration-200 group">
+          <button className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-secondary text-ink-secondary transition-all duration-200 group">
             <div className="flex items-center gap-3">
-              <Coffee className="w-5 h-5 text-orange-primary" />
+              <Coffee className="w-5 h-5 text-orange-500" />
               <span className="font-medium">Coffee Chat Signup</span>
             </div>
             <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
           </button>
           
           <button 
-            className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-secondary text-secondary transition-all duration-200 group"
+            className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-secondary text-ink-secondary transition-all duration-200 group"
             onClick={() => {
               setShowTechTalk(true);
               setIsMobileMenuOpen(false);
             }}
           >
             <div className="flex items-center gap-3">
-              <Code className="w-5 h-5 text-purple-primary" />
+              <Code className="w-5 h-5 text-violet-500" />
               <span className="font-medium">Tech Talk Ideas</span>
             </div>
             <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
           </button>
           
           <button 
-            className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-secondary text-secondary transition-all duration-200 group"
+            className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-secondary text-ink-secondary transition-all duration-200 group"
             onClick={() => {
               navigate('/feedback');
               setIsMobileMenuOpen(false);
             }}
           >
             <div className="flex items-center gap-3">
-              <Lightbulb className="w-5 h-5 text-orange-primary" />
+              <Lightbulb className="w-5 h-5 text-orange-500" />
               <span className="font-medium">Submit Feedback</span>
             </div>
             <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
           </button>
           
           <button 
-            className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-secondary text-secondary transition-all duration-200 group"
+            className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-secondary text-ink-secondary transition-all duration-200 group"
             onClick={() => {
               navigate('/task-manager');
               setIsMobileMenuOpen(false);
             }}
           >
             <div className="flex items-center gap-3">
-              <CheckSquare className="w-5 h-5 text-purple-primary" />
+              <CheckSquare className="w-5 h-5 text-violet-500" />
               <span className="font-medium">Task Manager</span>
             </div>
             <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
           </button>
           
           <button 
-            className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-secondary text-secondary transition-all duration-200 group"
+            className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-secondary text-ink-secondary transition-all duration-200 group"
             onClick={() => {
               navigate('/survey');
               setIsMobileMenuOpen(false);
             }}
           >
             <div className="flex items-center gap-3">
-              <BarChart3 className="w-5 h-5 text-orange-primary" />
+              <BarChart3 className="w-5 h-5 text-orange-500" />
               <span className="font-medium">Employee Survey</span>
             </div>
             <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
@@ -104,11 +104,11 @@ export function Sidebar() {
         </div>
       </div>
 
-      <div className="bg-primary border border-custom p-6 rounded-xl shadow-custom">
-        <h3 className="text-lg font-semibold text-primary mb-4">Trending This Week</h3>
+      <div className="bg-surface border border-line p-6 rounded-xl shadow-custom">
+        <h3 className="text-lg font-semibold text-ink mb-4">Trending This Week</h3>
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-orange-primary bg-orange-light px-3 py-1 rounded-full">
+            <span className="text-sm font-medium text-orange-500 bg-orange-100 px-3 py-1 rounded-full">
               #AI-Integration
             </span>
             <span className="text-xs font-bold text-white bg-red-500 px-2 py-1 rounded-full">
@@ -116,41 +116,41 @@ export function Sidebar() {
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-purple-primary bg-purple-light px-3 py-1 rounded-full">
+            <span className="text-sm font-medium text-violet-500 bg-violet-100 px-3 py-1 rounded-full">
               #Performance
             </span>
-            <span className="text-xs text-muted">24 posts</span>
+            <span className="text-xs text-ink-muted">24 posts</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-orange-primary bg-orange-light px-3 py-1 rounded-full">
+            <span className="text-sm font-medium text-orange-500 bg-orange-100 px-3 py-1 rounded-full">
               #CustomerSuccess
             </span>
-            <span className="text-xs text-muted">18 posts</span>
+            <span className="text-xs text-ink-muted">18 posts</span>
           </div>
         </div>
       </div>
 
       <Calendar />
 
-      <div className="bg-primary border border-custom p-6 rounded-xl shadow-custom">
-        <h3 className="text-lg font-semibold text-primary mb-4">Recent Achievements</h3>
+      <div className="bg-surface border border-line p-6 rounded-xl shadow-custom">
+        <h3 className="text-lg font-semibold text-ink mb-4">Recent Achievements</h3>
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-orange-light rounded-xl">
-              <Award className="w-5 h-5 text-orange-primary" />
+            <div className="p-2 bg-orange-100 rounded-xl">
+              <Award className="w-5 h-5 text-orange-500" />
             </div>
             <div>
-              <p className="text-sm font-medium text-primary">Platform Uptime: 99.9%</p>
-              <p className="text-xs text-muted">Engineering Team</p>
+              <p className="text-sm font-medium text-ink">Platform Uptime: 99.9%</p>
+              <p className="text-xs text-ink-muted">Engineering Team</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-light rounded-xl">
-              <Award className="w-5 h-5 text-purple-primary" />
+            <div className="p-2 bg-violet-100 rounded-xl">
+              <Award className="w-5 h-5 text-violet-500" />
             </div>
             <div>
-              <p className="text-sm font-medium text-primary">Customer Satisfaction: 4.8/5</p>
-              <p className="text-xs text-muted">Support Team</p>
+              <p className="text-sm font-medium text-ink">Customer Satisfaction: 4.8/5</p>
+              <p className="text-xs text-ink-muted">Support Team</p>
             </div>
           </div>
         </div>

@@ -27,7 +27,7 @@ export function LoginView({
   
   return (
     <ThemeWrapper>
-      <div className="min-h-screen bg-primary flex flex-col">
+      <div className="min-h-screen bg-surface flex flex-col">
         <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 relative overflow-hidden">
         {/* Animated background elements */}
         <div className="absolute inset-0 overflow-hidden">
@@ -39,7 +39,7 @@ export function LoginView({
         {/* Back button */}
         <button 
           onClick={() => navigate('/landing')} 
-          className="absolute top-6 left-6 flex items-center gap-2 px-4 py-2 bg-primary/90 backdrop-blur-sm rounded-xl hover:bg-primary transition-all duration-200 text-secondary shadow-custom z-10"
+          className="absolute top-6 left-6 flex items-center gap-2 px-4 py-2 bg-surface/90 backdrop-blur-sm rounded-xl hover:bg-surface transition-all duration-200 text-ink-secondary shadow-custom z-10"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
@@ -47,21 +47,21 @@ export function LoginView({
         
         {/* Login card */}
         <div className="relative z-10 w-full max-w-md">
-          <div className="bg-primary/95 backdrop-blur-xl rounded-2xl shadow-custom border border-custom p-8 animate-fade-in">
+          <div className="bg-surface/95 backdrop-blur-xl rounded-2xl shadow-custom border border-line p-8 animate-fade-in">
             {/* Header */}
             <div className="text-center mb-8">
               <div className="mb-6 flex justify-center">
                 <Logo width={100} height={29} />
               </div>
-              <h1 className="text-3xl font-bold text-primary mb-2">Welcome Back</h1>
-              <p className="text-secondary">Sign in to access your newsletter</p>
+              <h1 className="text-3xl font-bold text-ink mb-2">Welcome Back</h1>
+              <p className="text-ink-secondary">Sign in to access your newsletter</p>
             </div>
              
           {/* Login form */}
           <form onSubmit={handleLogin} className="space-y-6">
               {/* Email field */}
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-primary mb-2">
+                <label htmlFor="email" className="block text-sm font-medium text-ink mb-2">
                   Email Address
                 </label>
                 <input
@@ -69,7 +69,7 @@ export function LoginView({
                   type="email"
                   value={loginData.email}
                   onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                  className="w-full px-4 py-3 bg-secondary border border-custom rounded-xl text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-orange-primary focus:border-orange-primary transition-all duration-200"
+                  className="w-full px-4 py-3 bg-surface-secondary border border-line rounded-xl text-ink placeholder-text-ink-muted focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
                   placeholder="your.email@company.com"
                   required
                 />
@@ -77,7 +77,7 @@ export function LoginView({
 
               {/* Password field */}
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-primary mb-2">
+                <label htmlFor="password" className="block text-sm font-medium text-ink mb-2">
                   Password
                 </label>
                 <div className="relative">
@@ -86,13 +86,13 @@ export function LoginView({
                     type={showPassword ? "text" : "password"}
                     value={loginData.password}
                     onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                    className="w-full px-4 py-3 pr-12 bg-secondary border border-custom rounded-xl text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-orange-primary focus:border-orange-primary transition-all duration-200"
+                    className="w-full px-4 py-3 pr-12 bg-surface-secondary border border-line rounded-xl text-ink placeholder-text-ink-muted focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
                     placeholder="Enter your password"
                     required
                   />
                   <button 
                     type="button"
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted hover:text-secondary transition-colors duration-200"
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-ink-muted hover:text-ink-secondary transition-colors duration-200"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -105,11 +105,11 @@ export function LoginView({
                 <label className="flex items-center">
                   <input 
                     type="checkbox" 
-                    className="w-4 h-4 text-orange-primary bg-secondary border-custom rounded focus:ring-orange-primary focus:ring-2"
+                    className="w-4 h-4 text-orange-500 bg-surface-secondary border-line rounded focus:ring-orange-500 focus:ring-2"
                   />
-                  <span className="ml-2 text-sm text-secondary">Remember me</span>
+                  <span className="ml-2 text-sm text-ink-secondary">Remember me</span>
                 </label>
-                <a href="#" className="text-sm text-orange-primary hover:text-orange-600 transition-colors duration-200">
+                <a href="#" className="text-sm text-orange-500 hover:text-orange-600 transition-colors duration-200">
                   Forgot password?
                 </a>
               </div>
@@ -124,11 +124,11 @@ export function LoginView({
 
               {/* Sign up option */}
               <div className="text-center">
-                <span className="text-secondary">Don't have an account? </span>
+                <span className="text-ink-secondary">Don't have an account? </span>
                 <button 
                   type="button"
                   onClick={() => navigate('/signup')}
-                  className="text-orange-primary hover:text-orange-600 font-medium transition-colors duration-200"
+                  className="text-orange-500 hover:text-orange-600 font-medium transition-colors duration-200"
                 >
                   Sign up
                 </button>

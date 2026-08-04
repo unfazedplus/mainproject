@@ -63,14 +63,14 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
 
   const StarRating = ({ rating, onRatingChange, label }: { rating: number; onRatingChange: (rating: number) => void; label: string }) => (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-primary">{label}</label>
+      <label className="block text-sm font-medium text-ink">{label}</label>
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
           <button
             key={star}
             type="button"
             className={`p-1 transition-colors ${
-              star <= rating ? 'text-yellow-400' : 'text-muted'
+              star <= rating ? 'text-yellow-400' : 'text-ink-muted'
             }`}
             onClick={() => onRatingChange(star)}
           >
@@ -78,7 +78,7 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
           </button>
         ))}
         {rating > 0 && (
-          <span className="ml-2 text-sm text-secondary">
+          <span className="ml-2 text-sm text-ink-secondary">
             {['Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][rating - 1]}
           </span>
         )}
@@ -100,7 +100,7 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
 
   return (
     <ThemeWrapper>
-      <header className="sticky top-0 z-50 bg-primary/80 backdrop-blur-md border-b border-custom">
+      <header className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-line">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -108,7 +108,7 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
                 <Logo className="w-14 h-14" />
               </button>
               <div className="hidden sm:block w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
-              <span className="hidden sm:block text-lg font-semibold text-primary">Employee Survey</span>
+              <span className="hidden sm:block text-lg font-semibold text-ink">Employee Survey</span>
             </div>
             <div className="flex items-center space-x-3">
               <ThemeToggle 
@@ -133,11 +133,11 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
           <p className="text-gray-600 dark:text-gray-400">Help us improve your workplace experience by sharing your feedback.</p>
         </div>
 
-        <div className="bg-secondary border border-custom rounded-xl p-8 shadow-custom">
+        <div className="bg-surface-secondary border border-line rounded-xl p-8 shadow-custom">
           <form onSubmit={handleSubmit} className="space-y-8">
           {/* Rating Questions */}
           <div className="space-y-6">
-            <h3 className="text-xl font-semibold text-primary">Rate Your Experience</h3>
+            <h3 className="text-xl font-semibold text-ink">Rate Your Experience</h3>
             
             <StarRating 
               label="Job Satisfaction"
@@ -178,29 +178,29 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
 
           {/* Text Questions */}
           <div className="space-y-6">
-            <h3 className="text-xl font-semibold text-primary">Additional Feedback</h3>
+            <h3 className="text-xl font-semibold text-ink">Additional Feedback</h3>
             
             <div>
-              <label className="block text-sm font-medium text-primary mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 What do you enjoy most about working here?
               </label>
               <textarea
                 value={surveyData.feedback}
                 onChange={(e) => setSurveyData({ ...surveyData, feedback: e.target.value })}
-                className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-purple-primary focus:border-purple-primary transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all duration-200"
                 placeholder="Share your thoughts..."
                 rows={4}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 What areas could we improve?
               </label>
               <textarea
                 value={surveyData.improvements}
                 onChange={(e) => setSurveyData({ ...surveyData, improvements: e.target.value })}
-                className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-purple-primary focus:border-purple-primary transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all duration-200"
                 placeholder="Your suggestions..."
                 rows={4}
               />
@@ -213,7 +213,7 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
             />
           </div>
 
-          <div className="pt-6 border-t border-custom">
+          <div className="pt-6 border-t border-line">
             <button 
               type="submit" 
               className="w-full flex items-center justify-center gap-2 px-6 py-3 gradient-orange-purple hover:opacity-90 text-white rounded-xl font-medium transition-all duration-200 shadow-custom transform hover:scale-105"
@@ -221,7 +221,7 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
               <Send className="w-4 h-4" />
               Submit Survey
             </button>
-            <p className="text-center text-sm text-muted mt-3">
+            <p className="text-center text-sm text-ink-muted mt-3">
               Your responses are confidential and help us improve our workplace.
             </p>
           </div>

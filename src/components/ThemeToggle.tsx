@@ -34,13 +34,13 @@ export function ThemeToggle({ accountSettings, setAccountSettings, className = '
   return (
     <button
       onClick={toggleTheme}
-      className={`flex items-center gap-2 px-4 py-2 rounded-xl bg-secondary hover:bg-tertiary text-secondary transition-all duration-200 shadow-custom border border-custom ${className}`}
+      className={`flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-secondary hover:bg-surface-tertiary text-ink-secondary transition-all duration-200 shadow-custom border border-line ${className}`}
       aria-label={`Switch to ${accountSettings.theme === 'light' ? 'dark' : 'light'} mode`}
     >
       {accountSettings.theme === 'light' ? (
-        <Moon size={18} className="text-purple-primary" />
+        <Moon size={18} className="text-violet-500" />
       ) : (
-        <Sun size={18} className="text-orange-primary" />
+        <Sun size={18} className="text-orange-500" />
       )}
       <span className="text-sm font-medium hidden sm:inline">
         {accountSettings.theme === 'light' ? 'Dark' : 'Light'}

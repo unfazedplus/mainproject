@@ -104,10 +104,10 @@ export function ImageUpload({ images, onImagesChange, maxImages = 5 }: ImageUplo
       <div
         className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all duration-200 ${
           isDragging 
-            ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20' 
+            ? 'border-primary-500 bg-surface-50 dark:bg-surface-900/20' 
             : images.length >= maxImages
             ? 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 cursor-not-allowed'
-            : 'border-gray-300 dark:border-gray-600 hover:border-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/10'
+            : 'border-gray-300 dark:border-gray-600 hover:border-primary-400 hover:bg-surface-50 dark:hover:bg-surface-900/10'
         }`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -118,12 +118,12 @@ export function ImageUpload({ images, onImagesChange, maxImages = 5 }: ImageUplo
           <div className={`p-3 rounded-full ${
             images.length >= maxImages 
               ? 'bg-gray-200 dark:bg-gray-700' 
-              : 'bg-primary-100 dark:bg-primary-900/30'
+              : 'bg-surface-100 dark:bg-surface-900/30'
           }`}>
             <Upload className={`w-6 h-6 ${
               images.length >= maxImages 
                 ? 'text-gray-400' 
-                : 'text-primary-500'
+                : 'text-ink-500'
             }`} />
           </div>
           <div>

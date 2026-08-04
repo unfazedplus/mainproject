@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
  */
 export default function ThemeWrapper({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen w-full transition-all duration-300 bg-primary text-primary">
+    <div className="min-h-screen w-full transition-all duration-300 bg-surface text-ink">
       {children}
     </div>
   );

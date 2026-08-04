@@ -80,29 +80,29 @@ export function InstallPrompt() {
 
   return (
     <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-sm z-50 animate-slide-up">
-      <div className="bg-primary border border-custom rounded-xl p-4 shadow-custom">
+      <div className="bg-surface border border-line rounded-xl p-4 shadow-custom">
         <div className="flex items-start gap-3">
-          <div className="p-2 bg-orange-light rounded-lg">
-            <Download className="w-5 h-5 text-orange-primary" />
+          <div className="p-2 bg-orange-100 rounded-lg">
+            <Download className="w-5 h-5 text-orange-500" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-primary mb-1">
+            <h3 className="font-semibold text-ink mb-1">
               Install Newsletter App
             </h3>
-            <p className="text-sm text-secondary mb-3">
+            <p className="text-sm text-ink-secondary mb-3">
               Add to your home screen for quick access and offline reading!
             </p>
             <div className="flex gap-2">
               <button
                 onClick={handleInstall}
                 disabled={isInstalling}
-                className="flex-1 bg-orange-primary hover:bg-orange-600 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                className="flex-1 bg-orange-500 hover:bg-orange-600 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
               >
                 {isInstalling ? 'Installing...' : 'Install'}
               </button>
               <button
                 onClick={handleDismiss}
-                className="px-3 py-2 text-secondary hover:bg-secondary rounded-lg transition-colors"
+                className="px-3 py-2 text-ink-secondary hover:bg-surface-secondary rounded-lg transition-colors"
               >
                 Later
               </button>
@@ -110,7 +110,7 @@ export function InstallPrompt() {
           </div>
           <button
             onClick={handleDismiss}
-            className="p-1 text-muted hover:text-secondary transition-colors"
+            className="p-1 text-ink-muted hover:text-ink-secondary transition-colors"
           >
             <X className="w-4 h-4" />
           </button>

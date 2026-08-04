@@ -94,12 +94,12 @@ export function TaskManagerView({
       <div className="max-w-4xl mx-auto px-4 py-8">
         <div className="mb-8">
           <button 
-            className="mb-4 px-4 py-2 bg-orange-primary hover:bg-orange-600 text-white rounded-xl transition-colors shadow-custom"
+            className="mb-4 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors shadow-custom"
             onClick={() => setCurrentView('home')}
           >
             ← Back to Home
           </button>
-          <h1 className="text-3xl font-bold text-primary text-center">Task Manager</h1>
+          <h1 className="text-3xl font-bold text-ink text-center">Task Manager</h1>
         </div>
         
         {/* Filter Buttons */}
@@ -110,7 +110,7 @@ export function TaskManagerView({
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 filter === filterType 
                   ? 'bg-orange-500 text-white' 
-                  : 'bg-secondary text-primary hover:bg-tertiary border border-custom'
+                  : 'bg-surface-secondary text-ink hover:bg-surface-tertiary border border-line'
               }`}
               onClick={() => setFilter(filterType)}
             >
@@ -128,8 +128,8 @@ export function TaskManagerView({
         </div>
         
         {/* Add/Edit Task Form */}
-        <div className="bg-primary border border-custom rounded-xl p-6 mb-8 shadow-custom text-center">
-          <h3 className="text-lg font-semibold text-primary mb-4">
+        <div className="bg-surface border border-line rounded-xl p-6 mb-8 shadow-custom text-center">
+          <h3 className="text-lg font-semibold text-ink mb-4">
             {editingTask ? 'Edit Task' : 'Add New Task'}
           </h3>
           <form onSubmit={(e) => {
@@ -138,7 +138,7 @@ export function TaskManagerView({
           }} className="space-y-4">
             <input
               type="text"
-              className="w-full px-4 py-3 border border-custom rounded-lg bg-secondary text-primary focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+              className="w-full px-4 py-3 border border-line rounded-lg bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
               placeholder="Task Title"
               value={editingTask ? editingTask.title : newTaskTitle}
               onChange={(e) => editingTask 
@@ -148,7 +148,7 @@ export function TaskManagerView({
               required
             />
             <textarea
-              className="w-full px-4 py-3 border border-custom rounded-lg bg-secondary text-primary focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+              className="w-full px-4 py-3 border border-line rounded-lg bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
               placeholder="Task Description"
               value={editingTask ? editingTask.description : newTaskDescription}
               onChange={(e) => editingTask
@@ -178,8 +178,8 @@ export function TaskManagerView({
         </div>
         
         {/* Task List */}
-        <div className="bg-primary border border-custom rounded-xl p-6 shadow-custom">
-          <h3 className="text-lg font-semibold text-primary mb-4">
+        <div className="bg-surface border border-line rounded-xl p-6 shadow-custom">
+          <h3 className="text-lg font-semibold text-ink mb-4">
             Tasks ({filteredTasks.length})
           </h3>
           {filteredTasks.length > 0 ? (
@@ -195,7 +195,7 @@ export function TaskManagerView({
                 >
                   <button 
                     onClick={() => toggleTaskCompletion(task.id)}
-                    className="mt-1 text-primary-500 hover:text-primary-600 transition-colors"
+                    className="mt-1 text-ink-500 hover:text-ink-600 transition-colors"
                   >
                     {task.completed ? <CheckCircle className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
                   </button>
@@ -212,7 +212,7 @@ export function TaskManagerView({
                   <div className="flex gap-2">
                     <button 
                       onClick={() => setEditingTask(task)}
-                      className="p-2 text-gray-500 hover:text-primary-500 transition-colors"
+                      className="p-2 text-gray-500 hover:text-ink-500 transition-colors"
                     >
                       <Edit className="w-4 h-4" />
                     </button>

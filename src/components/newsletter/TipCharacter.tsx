@@ -49,7 +49,7 @@ export function TipCharacter() {
           <div className="w-14 h-14 gradient-orange-purple rounded-full flex items-center justify-center shadow-custom hover:shadow-lg transform hover:scale-110 transition-all duration-200">
             <Lightbulb className="w-6 h-6 text-white" />
           </div>
-          <div className="absolute -top-12 -left-8 bg-primary text-primary px-3 py-2 rounded-lg shadow-custom text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap border border-custom">
+          <div className="absolute -top-12 -left-8 bg-surface text-ink px-3 py-2 rounded-lg shadow-custom text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap border border-line">
             Click me for tips!
             <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-primary"></div>
           </div>
@@ -62,24 +62,24 @@ export function TipCharacter() {
           onClick={closeTip}
         >
           <div 
-            className="bg-primary rounded-xl shadow-custom max-w-md w-full animate-slide-up border border-custom"
+            className="bg-surface rounded-xl shadow-custom max-w-md w-full animate-slide-up border border-line"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-6 border-b border-custom">
-              <h3 className="text-lg font-semibold text-primary flex items-center gap-2">
+            <div className="flex items-center justify-between p-6 border-b border-line">
+              <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
                 <Lightbulb className="w-5 h-5 text-orange-500" />
                 Tip of the Week
               </h3>
               <button 
-                className="p-2 hover:bg-secondary rounded-lg transition-colors duration-200"
+                className="p-2 hover:bg-surface-secondary rounded-lg transition-colors duration-200"
                 onClick={closeTip}
               >
-                <X className="w-4 h-4 text-muted" />
+                <X className="w-4 h-4 text-ink-muted" />
               </button>
             </div>
             
             <div className="p-6">
-              <p className="text-secondary leading-relaxed">
+              <p className="text-ink-secondary leading-relaxed">
                 {currentTip}
               </p>
             </div>

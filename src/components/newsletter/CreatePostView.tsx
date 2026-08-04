@@ -24,7 +24,7 @@ export function CreatePostView({
 }: CreatePostViewProps) {
   return (
     <ThemeWrapper>
-      <header className="sticky top-0 z-50 bg-primary/95 backdrop-blur-md border-b border-custom shadow-custom">
+      <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line shadow-custom">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -32,7 +32,7 @@ export function CreatePostView({
                 <Logo className="w-14 h-14" />
               </button>
               <div className="hidden sm:block w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
-              <span className="hidden sm:block text-lg font-semibold text-primary">Create New Post</span>
+              <span className="hidden sm:block text-lg font-semibold text-ink">Create New Post</span>
             </div>
             <div className="flex items-center space-x-3">
               <ThemeToggle 
@@ -48,30 +48,30 @@ export function CreatePostView({
       </header>
 
       <div className="max-w-3xl mx-auto px-4 py-8">
-        <div className="bg-primary border border-custom rounded-xl p-8 shadow-custom">
+        <div className="bg-surface border border-line rounded-xl p-8 shadow-custom">
           <form onSubmit={handleCreatePost} className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-primary mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 Title *
               </label>
               <input
                 type="text"
                 value={newPost.title}
                 onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
-                className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-orange-primary focus:border-orange-primary transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
                 placeholder="Enter post title"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 Category *
               </label>
               <select
                 value={newPost.category}
                 onChange={(e) => setNewPost({ ...newPost, category: e.target.value })}
-                className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-orange-primary focus:border-orange-primary transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
                 required
               >
                 <option value="Product Updates">Product Updates</option>
@@ -83,13 +83,13 @@ export function CreatePostView({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 Content *
               </label>
               <textarea
                 value={newPost.excerpt}
                 onChange={(e) => setNewPost({ ...newPost, excerpt: e.target.value })}
-                className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-orange-primary focus:border-orange-primary transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
                 placeholder="Write your post content here..."
                 rows={6}
                 required
@@ -97,20 +97,20 @@ export function CreatePostView({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 Tags
               </label>
               <input
                 type="text"
                 value={newPost.tags}
                 onChange={(e) => setNewPost({ ...newPost, tags: e.target.value })}
-                className="w-full px-4 py-3 border border-custom rounded-xl bg-secondary text-primary focus:ring-2 focus:ring-purple-primary focus:border-purple-primary transition-all duration-200"
+                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all duration-200"
                 placeholder="news, update, feature (comma separated)"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary mb-2">
+              <label className="block text-sm font-medium text-ink mb-2">
                 Images
               </label>
               <ImageUpload
@@ -120,7 +120,7 @@ export function CreatePostView({
               />
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-custom">
+            <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-line">
               <button
                 type="button"
                 onClick={() => setCurrentView("home")}

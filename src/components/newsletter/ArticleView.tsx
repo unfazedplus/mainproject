@@ -57,7 +57,7 @@ export function ArticleView({
   }, [newComment]);
   return (
     <ThemeWrapper>
-      <header className="sticky top-0 z-50 bg-primary/95 backdrop-blur-md border-b border-custom shadow-custom">
+      <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line shadow-custom">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -65,10 +65,10 @@ export function ArticleView({
                 <Logo width={56} height={56} />
               </button>
               <div className="hidden sm:block w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
-              <span className="hidden sm:block text-lg font-semibold text-primary">Staff Newsletter</span>
+              <span className="hidden sm:block text-lg font-semibold text-ink">Staff Newsletter</span>
             </div>
             <div className="flex items-center space-x-3">
-              <button className="p-2 rounded-xl bg-secondary hover:bg-tertiary text-secondary transition-colors duration-200 shadow-custom">
+              <button className="p-2 rounded-xl bg-surface-secondary hover:bg-surface-tertiary text-ink-secondary transition-colors duration-200 shadow-custom">
                 <Bell className="w-5 h-5" />
               </button>
               <ThemeToggle 
@@ -86,19 +86,19 @@ export function ArticleView({
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <button 
           onClick={() => navigate('/')} 
-          className="mb-6 flex items-center gap-2 px-3 py-1.5 bg-orange-primary hover:bg-orange-600 text-white rounded-lg transition-colors duration-200 shadow-custom text-sm font-medium min-h-0 min-w-0"
+          className="mb-6 flex items-center gap-2 px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors duration-200 shadow-custom text-sm font-medium min-h-0 min-w-0"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Newsletter
         </button>
 
-        <article className="bg-primary border border-custom rounded-xl shadow-custom hover:shadow-lg transition-all duration-200 p-8">
+        <article className="bg-surface border border-line rounded-xl shadow-custom hover:shadow-lg transition-all duration-200 p-8">
           <div className="mb-6">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-orange-light text-orange-primary mb-4">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-500 mb-4">
               {article.category}
             </span>
-            <h1 className="text-3xl sm:text-4xl font-bold text-primary mb-4 leading-tight">{article.title}</h1>
-            <div className="flex flex-wrap items-center gap-4 text-sm text-secondary">
+            <h1 className="text-3xl sm:text-4xl font-bold text-ink mb-4 leading-tight">{article.title}</h1>
+            <div className="flex flex-wrap items-center gap-4 text-sm text-ink-secondary">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 gradient-orange-purple rounded-full flex items-center justify-center">
                   <User className="w-3 h-3 text-white" />
@@ -117,33 +117,33 @@ export function ArticleView({
           </div>
 
           <div className="prose prose-lg max-w-none mb-8">
-            <p className="text-xl text-secondary leading-relaxed mb-6">{article.excerpt}</p>
-            <p className="text-secondary leading-relaxed mb-6">
+            <p className="text-xl text-ink-secondary leading-relaxed mb-6">{article.excerpt}</p>
+            <p className="text-ink-secondary leading-relaxed mb-6">
               Our product team has been working tirelessly to bring you the most
               innovative features that will revolutionize how our customers
               discover and purchase quality products. The upcoming quarter
               promises to be our most exciting yet.
             </p>
-            <h2 className="text-2xl font-bold text-primary mb-4">Key Highlights</h2>
+            <h2 className="text-2xl font-bold text-ink mb-4">Key Highlights</h2>
             <ul className="space-y-3">
               <li className="flex items-start gap-3">
-                <span className="w-2 h-2 bg-orange-primary rounded-full mt-2 flex-shrink-0"></span>
-                <span className="text-secondary">
+                <span className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></span>
+                <span className="text-ink-secondary">
                   AI-powered product recommendations based on customer behavior
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="w-2 h-2 bg-purple-primary rounded-full mt-2 flex-shrink-0"></span>
-                <span className="text-secondary">Enhanced vendor dashboard with real-time analytics</span>
+                <span className="w-2 h-2 bg-violet-500 rounded-full mt-2 flex-shrink-0"></span>
+                <span className="text-ink-secondary">Enhanced vendor dashboard with real-time analytics</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="w-2 h-2 bg-orange-primary rounded-full mt-2 flex-shrink-0"></span>
-                <span className="text-secondary">Mobile app redesign for improved user experience</span>
+                <span className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></span>
+                <span className="text-ink-secondary">Mobile app redesign for improved user experience</span>
               </li>
             </ul>
           </div>
 
-          <div className="flex items-center justify-between pt-6 border-t border-custom mb-8">
+          <div className="flex items-center justify-between pt-6 border-t border-line mb-8">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => toggleLike(article.id)}
@@ -171,7 +171,7 @@ export function ArticleView({
               onClick={() => toggleBookmark(article.id)}
               className={`p-2 rounded-lg transition-all duration-200 ${
                 bookmarkedPosts.has(article.id)
-                  ? 'bg-secondary-50 dark:bg-secondary-900/30 text-secondary-600 dark:text-secondary-400'
+                  ? 'bg-surface-secondary-50 dark:bg-surface-secondary-900/30 text-ink-secondary-600 dark:text-ink-secondary-400'
                   : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
               }`}
             >
@@ -179,8 +179,8 @@ export function ArticleView({
             </button>
           </div>
 
-          <div className="border-t border-custom pt-8">
-            <h3 className="text-xl font-bold text-primary mb-6">Comments ({article.comments})</h3>
+          <div className="border-t border-line pt-8">
+            <h3 className="text-xl font-bold text-ink mb-6">Comments ({article.comments})</h3>
 
             <div className="mb-6">
               <div className="flex gap-3">
@@ -195,7 +195,7 @@ export function ArticleView({
                 <button
                   onClick={() => handleAddComment(article.id)}
                   disabled={!newComment.trim()}
-                  className="px-4 py-3 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 disabled:dark:bg-gray-600 text-white rounded-lg transition-colors duration-200 disabled:cursor-not-allowed"
+                  className="px-4 py-3 bg-surface-500 hover:bg-surface-600 disabled:bg-gray-300 disabled:dark:bg-gray-600 text-white rounded-lg transition-colors duration-200 disabled:cursor-not-allowed"
                 >
                   <Send className="w-4 h-4" />
                 </button>
