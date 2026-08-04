@@ -117,3 +117,8 @@ html.dark {
 .gradient-orange-vibrant {
   background: var(--color-orange-400);
 }
+
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+}

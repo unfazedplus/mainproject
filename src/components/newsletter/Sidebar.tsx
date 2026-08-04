@@ -4,16 +4,17 @@ import { Calendar } from "./Calendar";
 import { TechTalkGenerator } from "./TechTalkGenerator";
 import { useState } from "react";
 
-
-
 export function Sidebar() {
   const navigate = useNavigate();
   const [showTechTalk, setShowTechTalk] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  const sidebarClasses = isMobileMenuOpen
+    ? "w-80 space-y-6 fixed top-0 right-0 h-full bg-surface border-l border-line z-50 p-4 overflow-y-auto animate-slide-in lg:static lg:block lg:h-auto lg:p-0 lg:border-0 lg:shadow-none lg:z-auto lg:animate-none lg:overflow-visible"
+    : "hidden lg:block lg:static w-80 space-y-6";
+
   return (
     <>
-      {/* Mobile Menu Button */}
       <button
         className="lg:hidden fixed top-20 right-4 z-50 p-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl shadow-custom transition-colors"
         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -21,20 +22,14 @@ export function Sidebar() {
         {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
       </button>
 
-      {/* Mobile Blur Overlay */}
       {isMobileMenuOpen && (
-        <div 
+        <div
           className="lg:hidden fixed inset-0 backdrop-blur-sm z-40 transition-all duration-300"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
-      <div className={`w-80 space-y-6 transition-all duration-500 ease-in-out ${
-        isMobileMenuOpen 
-          ? 'fixed top-0 right-0 h-full bg-surface border-l border-line z-50 p-4 overflow-y-auto transform translate-x-0 animate-slide-in' 
-          : 'fixed top-0 right-0 h-full transform translate-x-full lg:static lg:block lg:transform-none lg:translate-x-0'
-      }`}>
+      <div className={sidebarClasses}>
       <div className="bg-surface border border-line p-6 rounded-xl shadow-custom">
         <h3 className="text-lg font-semibold text-ink mb-4">Quick Actions</h3>
         <div className="space-y-2">
@@ -45,8 +40,8 @@ export function Sidebar() {
             </div>
             <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
           </button>
-          
-          <button 
+
+          <button
             className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-secondary text-ink-secondary transition-all duration-200 group"
             onClick={() => {
               setShowTechTalk(true);
@@ -59,8 +54,8 @@ export function Sidebar() {
             </div>
             <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
           </button>
-          
-          <button 
+
+          <button
             className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-secondary text-ink-secondary transition-all duration-200 group"
             onClick={() => {
               navigate('/feedback');
@@ -73,8 +68,8 @@ export function Sidebar() {
             </div>
             <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
           </button>
-          
-          <button 
+
+          <button
             className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-secondary text-ink-secondary transition-all duration-200 group"
             onClick={() => {
               navigate('/task-manager');
@@ -87,8 +82,8 @@ export function Sidebar() {
             </div>
             <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
           </button>
-          
-          <button 
+
+          <button
             className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-surface-secondary text-ink-secondary transition-all duration-200 group"
             onClick={() => {
               navigate('/survey');
@@ -155,10 +150,10 @@ export function Sidebar() {
           </div>
         </div>
       </div>
-      
-      <TechTalkGenerator 
-        isOpen={showTechTalk} 
-        onClose={() => setShowTechTalk(false)} 
+
+      <TechTalkGenerator
+        isOpen={showTechTalk}
+        onClose={() => setShowTechTalk(false)}
       />
       </div>
     </>
