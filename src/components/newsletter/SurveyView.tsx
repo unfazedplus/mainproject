@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Send, Star } from 'lucide-react';
+import { Send, Star } from 'lucide-react';
 import type { AccountSettings, ViewType } from '../../types/newsletter';
 import { ThemeToggle } from '../ThemeToggle';
 import { Logo } from '../Logo';
@@ -117,10 +117,9 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
               />
               <button 
                 onClick={() => setCurrentView('home')} 
-                className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors"
+                className="px-2 sm:px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg sm:rounded-xl text-xs sm:text-sm transition-colors shadow-custom"
               >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Home
+                <span className="hidden xs:inline">Back to </span>Home
               </button>
             </div>
           </div>
