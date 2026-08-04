@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Header } from './Header';
-import { Star, Send } from 'lucide-react';
+import { Star, Send, ArrowLeft } from 'lucide-react';
 import ThemeWrapper from '../ThemeWrapper';
 import type { AccountSettings } from '../../types/newsletter';
 
@@ -84,10 +84,10 @@ export function FeedbackView({
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="mb-8">
           <button 
-            className="mb-4 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors shadow-custom"
+            className="mb-4 p-2 sm:p-2.5 rounded-xl bg-surface-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 text-ink-secondary hover:text-orange-500 transition-all duration-200 shadow-custom" aria-label="Back to Home"
             onClick={() => setCurrentView('home')}
           >
-            ← Back to Home
+            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
           <h1 className="text-3xl font-bold text-ink mb-2">Share Your Thoughts</h1>
           <p className="text-ink-secondary">We value your feedback to improve our services</p>
