@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Header } from './Header';
 import { Star, Send, ArrowLeft } from 'lucide-react';
 import ThemeWrapper from '../ThemeWrapper';
+import { supabase } from '../../utils/supabase';
 import type { AccountSettings } from '../../types/newsletter';
 
 interface FeedbackData {
@@ -18,7 +19,7 @@ interface FeedbackViewProps {
   setAccountSettings: (settings: AccountSettings) => void;
 }
 
-export function FeedbackView({ 
+export function FeedbackView({
   setCurrentView,
   accountSettings,
   setAccountSettings
@@ -32,25 +33,41 @@ export function FeedbackView({
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (formData.rating === 0) {
       alert('Please select a rating');
       return;
     }
-    
-    const feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
-    const newFeedback = {
-      ...formData,
-      id: Date.now(),
-      timestamp: new Date().toISOString()
-    };
-    
-    localStorage.setItem('feedbacks', JSON.stringify([newFeedback, ...feedbacks]));
+
+    setSubmitting(true);
+
+    const { data: { user } } = await supabase.auth.getUser();
+
+    const { error } = await supabase
+      .from('feedback')
+      .insert({
+        user_id: user?.id,
+        name: formData.name,
+        email: formData.email,
+        rating: formData.rating,
+        comment: formData.comment,
+        category: formData.category,
+      });
+
+    setSubmitting(false);
+
+    if (error) {
+      console.error('Failed to submit feedback:', error);
+      alert('Failed to submit feedback. Please try again.');
+      return;
+    }
+
     setSubmitted(true);
-    
+
     setTimeout(() => {
       setCurrentView('home');
     }, 2000);
@@ -72,7 +89,7 @@ export function FeedbackView({
 
   return (
     <ThemeWrapper>
-      <Header 
+      <Header
         showProfile={false}
         setShowProfile={() => {}}
         accountSettings={accountSettings}
@@ -80,10 +97,10 @@ export function FeedbackView({
         searchQuery=""
         setSearchQuery={() => {}}
       />
-      
+
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="mb-8">
-          <button 
+          <button
             className="mb-4 p-2 sm:p-2.5 rounded-xl bg-surface-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 text-ink-secondary hover:text-orange-500 transition-all duration-200 shadow-custom" aria-label="Back to Home"
             onClick={() => setCurrentView('home')}
           >
@@ -109,7 +126,7 @@ export function FeedbackView({
                   required
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-ink mb-2">
                   Email *
@@ -124,7 +141,7 @@ export function FeedbackView({
                 />
               </div>
             </div>
-            
+
             <div>
               <label className="block text-sm font-medium text-ink mb-3">
                 How would you rate our platform? *
@@ -149,7 +166,7 @@ export function FeedbackView({
                 )}
               </div>
             </div>
-            
+
             <div>
               <label className="block text-sm font-medium text-ink mb-2">
                 Category *
@@ -166,7 +183,7 @@ export function FeedbackView({
                 <option value="support">Support Question</option>
               </select>
             </div>
-            
+
             <div>
               <label className="block text-sm font-medium text-ink mb-2">
                 Tell us more about your experience
@@ -179,13 +196,14 @@ export function FeedbackView({
                 onChange={(e) => setFormData({...formData, comment: e.target.value})}
               />
             </div>
-            
-            <button 
-              type="submit" 
-              className="w-full flex items-center justify-center gap-2 px-6 py-3 gradient-orange-purple hover:opacity-90 text-white rounded-xl font-medium transition-all duration-200 shadow-custom transform hover:scale-105"
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full flex items-center justify-center gap-2 px-6 py-3 gradient-orange-purple hover:opacity-90 text-white rounded-xl font-medium transition-all duration-200 shadow-custom transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Send className="w-4 h-4" />
-              Submit Feedback
+              {submitting ? 'Submitting...' : 'Submit Feedback'}
             </button>
           </form>
         </div>
