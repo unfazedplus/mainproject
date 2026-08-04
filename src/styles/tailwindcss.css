@@ -106,7 +106,7 @@ html.dark {
 }
 
 .gradient-orange-purple {
-  background: linear-gradient(135deg, var(--color-orange-600), var(--color-teal-500));
+  background: var(--color-orange-500);
 }
 .gradient-orange-light {
   background: linear-gradient(135deg, var(--color-orange-100), var(--color-orange-50));
@@ -115,5 +115,5 @@ html.dark {
   background: linear-gradient(135deg, var(--color-orange-700), var(--color-orange-500));
 }
 .gradient-orange-vibrant {
-  background: linear-gradient(135deg, var(--color-orange-500), var(--color-orange-300));
+  background: var(--color-orange-400);
 }
