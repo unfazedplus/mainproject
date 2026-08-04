@@ -47,18 +47,18 @@ export function LoginView({
         
         {/* Login card */}
         <div className="relative z-10 w-full max-w-md">
-          <div className="bg-surface/95 backdrop-blur-xl rounded-2xl shadow-custom border border-line p-8 animate-fade-in">
+          <div className="bg-surface/95 backdrop-blur-xl rounded-2xl shadow-custom border border-line p-5 sm:p-8 animate-fade-in">
             {/* Header */}
-            <div className="text-center mb-8">
-              <div className="mb-6 flex justify-center">
+            <div className="text-center mb-5 sm:mb-8">
+              <div className="mb-4 sm:mb-6 flex justify-center">
                 <Logo width={100} height={29} />
               </div>
-              <h1 className="text-3xl font-bold text-ink mb-2">Welcome Back</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-2">Welcome Back</h1>
               <p className="text-ink-secondary">Sign in to access your newsletter</p>
             </div>
              
           {/* Login form */}
-          <form onSubmit={handleLogin} className="space-y-6">
+          <form onSubmit={handleLogin} className="space-y-4 sm:space-y-6">
               {/* Email field */}
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-ink mb-2">

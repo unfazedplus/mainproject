@@ -61,16 +61,16 @@ export function SignupView({
         
         {/* Signup card */}
         <div className="relative z-10 w-full max-w-md">
-          <div className="bg-surface/95 backdrop-blur-xl rounded-2xl shadow-custom border border-line p-8 animate-fade-in">
-            <div className="text-center mb-6">
-              <div className="mb-4 flex justify-center">
+          <div className="bg-surface/95 backdrop-blur-xl rounded-2xl shadow-custom border border-line p-5 sm:p-8 animate-fade-in">
+            <div className="text-center mb-4 sm:mb-6">
+              <div className="mb-3 sm:mb-4 flex justify-center">
                 <Logo width={100} height={29} />
               </div>
-              <h1 className="text-3xl font-bold text-ink mb-2">Create Account</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-2">Create Account</h1>
               <p className="text-ink-secondary">Join our newsletter community</p>
             </div>
              
-        <form onSubmit={handleSignup} className="space-y-4">
+        <form onSubmit={handleSignup} className="space-y-3 sm:space-y-4">
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-ink mb-2">Full Name</label>
               <input
