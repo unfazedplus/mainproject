@@ -7,7 +7,7 @@ export interface Comment {
 }
 
 export interface Newsletter {
-  id: number;
+  id: string;
   title: string;
   author: string;
   role?: string;
@@ -22,6 +22,8 @@ export interface Newsletter {
   image: string;
   images?: string[];
   commentsList?: Comment[];
+  published?: boolean;
+  authorId?: string;
 }
 
 export interface StatItem {

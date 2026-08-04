@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Routes, Route, useNavigate, useParams } from "react-router-dom";
 import * as storage from "../utils/storage";
+import { fetchNewsletters, createNewsletter } from "../utils/newsletters";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { auth } from "../utils/auth";
 import { formatNewsletterDate, createNewsletterTimestamp } from "../utils/dateFormatter";
@@ -38,7 +39,7 @@ const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
 
 const initialNewsletters: Newsletter[] = [
   {
-    id: 1,
+    id: "1",
     title: "Q1 Product Roadmap: What's Coming Next",
     author: "Sarah Chen",
     role: "Product Manager",
@@ -70,7 +71,7 @@ const initialNewsletters: Newsletter[] = [
     ],
   },
   {
-    id: 2,
+    id: "2",
     title: "Team Spotlight: Engineering Excellence Awards",
     author: "Mike Johnson",
     role: "Engineering Lead",
@@ -102,7 +103,7 @@ const initialNewsletters: Newsletter[] = [
     ],
   },
   {
-    id: 3,
+    id: "3",
     title: "Customer Success Stories: Impact Beyond Numbers",
     author: "Emma Rodriguez",
     role: "Customer Success",
@@ -201,7 +202,7 @@ export default function NewsletterPlatform() {
           storage.getBookmarkedPosts(new Set()),
           storage.getLoginData({ email: "", password: "" }),
           storage.getSignupData({ name: "", email: "", password: "", confirmPassword: "", department: "" }),
-          storage.getNewsletters(initialNewsletters),
+          fetchNewsletters(),
           storage.getUserProfile({
             name: "",
             email: "",
@@ -259,7 +260,6 @@ export default function NewsletterPlatform() {
           storage.setBookmarkedPosts(bookmarkedPosts),
           storage.setLoginData(loginData),
           storage.setSignupData(signupData),
-          storage.setNewsletters(newsletters),
           storage.setUserProfile(userProfile),
           storage.setAccountSettings(accountSettings),
           storage.setSearchQuery(searchQuery),
@@ -367,79 +367,53 @@ export default function NewsletterPlatform() {
 
     try {
       const { supabase } = await import('../utils/supabase');
-      
-      // Get current user
       const { data: { user } } = await supabase.auth.getUser();
-      
-      const timestamp = createNewsletterTimestamp();
-      const newNewsletter: Newsletter = {
-        id: newsletters.length + 1,
-        title: newPost.title,
-        author: userProfile.name || "You",
-        role: userProfile.department || "Staff Member",
-        date: formatNewsletterDate(timestamp),
-        createdAt: timestamp,
-        category: newPost.category,
-        excerpt: newPost.excerpt,
-        likes: 0,
-        comments: 0,
-        views: 0,
-        tags: newPost.tags.split(",").map((tag) => tag.trim()),
-        image:
-          newPost.images.length > 0
-            ? newPost.images[0]
-            : "/api/placeholder/400/200",
-        images: newPost.images,
-        commentsList: [],
-      };
 
-      // Try to save to Supabase
-      if (user) {
-        console.log('📝 Attempting to save newsletter to Supabase...');
-        
-        // First ensure profile exists
-        console.log('👤 Creating/updating profile for user:', user.id);
-        const profileUpsertData = {
-          id: user.id,
-          email: user.email || userProfile.email,
-          full_name: userProfile.name || user.email,
-          department: userProfile.department || 'Product Team'
-        };
-        console.log('Profile data:', profileUpsertData);
-        
-        const { data: profileResult, error: profileError } = await supabase
-          .from('profiles')
-          .upsert(profileUpsertData)
-          .select();
-
-        if (profileError) {
-          console.error('❌ Profile upsert failed:', profileError);
-          console.log('Continuing with newsletter creation anyway...');
-        } else {
-          console.log('✅ Profile created/updated:', profileResult);
-        }
-        
-        const { data, error } = await supabase
-          .from('newsletters')
-          .insert({
-            title: newPost.title,
-            content: newPost.excerpt,
-            author_id: user.id,
-            published: true
-          })
-          .select();
-
-        if (error) {
-          console.error('❌ Failed to save newsletter to Supabase:', error);
-        } else {
-          console.log('✅ Newsletter saved to Supabase:', data);
-        }
-      } else {
-        console.log('❌ No user found, cannot save to Supabase');
+      if (!user) {
+        alert("You must be logged in to create a post.");
+        return;
       }
 
-      // Always save to local state
-      setNewsletters([newNewsletter, ...newsletters]);
+      const authorName = userProfile.name || user.email || "You";
+      const authorRole = userProfile.department || "Staff Member";
+
+      const profileUpsertData = {
+        id: user.id,
+        email: user.email || userProfile.email,
+        full_name: authorName,
+        department: authorRole
+      };
+
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .upsert(profileUpsertData);
+
+      if (profileError) {
+        console.error('Profile upsert failed:', profileError);
+      }
+
+      const tagsArray = newPost.tags
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter((tag) => tag.length > 0);
+
+      const created = await createNewsletter({
+        title: newPost.title,
+        content: newPost.excerpt,
+        category: newPost.category,
+        tags: tagsArray,
+        images: newPost.images,
+        authorId: user.id,
+        authorName: authorName,
+        authorRole: authorRole,
+      });
+
+      if (!created) {
+        alert("Failed to create post. Please try again.");
+        return;
+      }
+
+      setNewsletters([created, ...newsletters]);
       setNewPost({
         title: "",
         category: "Product Updates",
