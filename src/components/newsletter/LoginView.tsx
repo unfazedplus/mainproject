@@ -39,10 +39,9 @@ export function LoginView({
         {/* Back button */}
         <button 
           onClick={() => navigate('/landing')} 
-          className="absolute top-6 left-6 flex items-center gap-2 px-4 py-2 bg-surface/90 backdrop-blur-sm rounded-xl hover:bg-surface transition-all duration-200 text-ink-secondary shadow-custom z-10"
+          className="absolute top-6 left-6 z-10 p-2 sm:p-2.5 rounded-xl bg-surface-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 text-ink-secondary hover:text-orange-500 transition-all duration-200 shadow-custom" aria-label="Back"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back</span>
+         <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
         
         {/* Login card */}
