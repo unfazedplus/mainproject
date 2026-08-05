@@ -96,6 +96,7 @@ export function FeedbackView({
         setAccountSettings={setAccountSettings}
         searchQuery=""
         setSearchQuery={() => {}}
+        showSearch={false}
       />
 
       <div className="max-w-2xl mx-auto px-4 py-8">

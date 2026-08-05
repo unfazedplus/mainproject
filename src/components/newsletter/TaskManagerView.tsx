@@ -192,6 +192,7 @@ export function TaskManagerView({
         setAccountSettings={setAccountSettings}
         searchQuery=""
         setSearchQuery={() => {}}
+        showSearch={false}
       />
 
       <div className="max-w-4xl mx-auto px-4 py-8">

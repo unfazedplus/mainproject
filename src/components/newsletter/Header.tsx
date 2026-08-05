@@ -11,9 +11,10 @@ interface HeaderProps {
   setAccountSettings?: (settings: AccountSettings) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  showSearch?: boolean;
 }
 
-export function Header({ accountSettings, setAccountSettings, searchQuery, setSearchQuery}: HeaderProps) {
+export function Header({ accountSettings, setAccountSettings, searchQuery, setSearchQuery, showSearch = true }: HeaderProps) {
   const navigate = useNavigate();
   return (
     <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line shadow-custom">
@@ -26,6 +27,7 @@ export function Header({ accountSettings, setAccountSettings, searchQuery, setSe
           </div>
           
           <div className="flex items-center space-x-3">
+            {showSearch && (
             <div className="relative hidden md:block">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-ink-muted" />
               <input 
@@ -36,6 +38,7 @@ export function Header({ accountSettings, setAccountSettings, searchQuery, setSe
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
+            )}
             
             <button 
               className="bg-orange-500 hover:bg-orange-600 text-white flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 rounded-lg sm:rounded-xl text-sm sm:text-base font-medium transition-all duration-200 shadow-custom hover:shadow-lg transform hover:scale-105" 
@@ -66,7 +69,7 @@ export function Header({ accountSettings, setAccountSettings, searchQuery, setSe
           </div>
         </div>
         
-        {/* Mobile search */}
+        {showSearch && (
         <div className="md:hidden pb-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-ink-muted" />
@@ -76,9 +79,11 @@ export function Header({ accountSettings, setAccountSettings, searchQuery, setSe
               className="pl-10 pr-4 py-2 w-full bg-surface-secondary border border-line rounded-xl text-ink placeholder-text-ink-muted focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-            />
+      
+      />
           </div>
         </div>
+        )}
       </div>
     </header>
   );
