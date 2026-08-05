@@ -112,9 +112,27 @@ export function LoginView({
                   />
                   <span className="ml-2 text-sm text-ink-secondary">Remember me</span>
                 </label>
-                <a href="#" className="text-sm text-orange-500 hover:text-orange-600 transition-colors duration-200">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!loginData.email) {
+                      alert('Please enter your email address first, then tap Forgot password.');
+                      return;
+                    }
+                    const { supabase } = await import('../../utils/supabase');
+                    const { error } = await supabase.auth.resetPasswordForEmail(loginData.email, {
+                      redirectTo: window.location.origin + '/reset-password',
+                    });
+                    if (error) {
+                      alert('Failed to send reset email: ' + error.message);
+                    } else {
+                      alert('Password reset email sent! Check your inbox.');
+                    }
+                  }}
+                  className="text-sm text-orange-500 hover:text-orange-600 transition-colors duration-200"
+                >
                   Forgot password?
-                </a>
+                </button>
               </div>
 
               {/* Submit button */}
