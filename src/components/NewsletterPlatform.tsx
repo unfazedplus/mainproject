@@ -17,6 +17,7 @@ import { AccountSettingsView } from "./newsletter/AccountSettingsView";
 import { FeedbackView } from "./newsletter/FeedbackView";
 import { TaskManagerView } from "./newsletter/TaskManagerView";
 import { SurveyView } from "./newsletter/SurveyView"
+import { ResetPasswordView } from "./newsletter/ResetPasswordView";
 import { InstallPrompt } from "./InstallPrompt";
 import { OfflineIndicator } from "./OfflineIndicator";
 import "../styles/tailwindcss.css";
@@ -587,6 +588,10 @@ export default function NewsletterPlatform() {
             setCurrentView={handleViewChange}
           />
         }
+      />
+      <Route
+        path="/reset-password"
+        element={<ResetPasswordView />}
       />
       <Route
         path="/signup"
