@@ -44,18 +44,23 @@ export function SurveyView({ setCurrentView, accountSettings, setAccountSettings
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Save to localStorage
-    const surveys = JSON.parse(localStorage.getItem('surveys') || '[]');
-    const newSurvey = {
-      ...surveyData,
-      id: Date.now(),
-      timestamp: new Date().toISOString()
-    };
-    
-    localStorage.setItem('surveys', JSON.stringify([newSurvey, ...surveys]));
+
+    try {
+      const { supabase } = await import('../../utils/supabase');
+
+      const { error } = await supabase.functions.invoke('clever-api', {
+        body: surveyData,
+      });
+
+      if (error) {
+        console.error('Failed to send survey email:', error);
+      }
+    } catch (error) {
+      console.error('Error submitting survey:', error);
+    }
+
     setSubmitted(true);
-    
+
     setTimeout(() => {
       setCurrentView('home');
     }, 2000);
