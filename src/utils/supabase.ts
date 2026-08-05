@@ -9,7 +9,35 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.log('VITE_SUPABASE_ANON_KEY:', supabaseAnonKey ? 'Present' : 'Missing');
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+const REMEMBER_ME_KEY = 'rememberMe';
+
+export function setRememberMe(remember: boolean) {
+  localStorage.setItem(REMEMBER_ME_KEY, remember ? 'true' : 'false');
+}
+
+function getActiveStorage(): Storage {
+  const remembered = localStorage.getItem(REMEMBER_ME_KEY);
+  return remembered === 'false' ? sessionStorage : localStorage;
+}
+
+const customStorage = {
+  getItem: (key: string) => {
+    return getActiveStorage().getItem(key);
+  },
+  setItem: (key: string, value: string) => {
+    getActiveStorage().setItem(key, value);
+  },
+  removeItem: (key: string) => {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  },
+};
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    storage: customStorage,
+  },
+});
 
 // Database types
 export interface Newsletter {

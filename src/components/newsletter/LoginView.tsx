@@ -4,6 +4,7 @@ import { Logo } from '../Logo';
 import { Footer } from '../Footer';
 import ThemeWrapper from '../ThemeWrapper';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { setRememberMe } from '../../utils/supabase';
 
 interface LoginData {
   email: string;
@@ -20,10 +21,11 @@ interface LoginViewProps {
 export function LoginView({
   loginData,
   setLoginData,
-  handleLogin, 
+  handleLogin,
 }: LoginViewProps) {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMeChecked] = useState(true);
   
   return (
     <ThemeWrapper>
@@ -57,7 +59,7 @@ export function LoginView({
             </div>
              
           {/* Login form */}
-          <form onSubmit={handleLogin} className="space-y-4 sm:space-y-6">
+          <form onSubmit={(e) => { setRememberMe(rememberMe); handleLogin(e); }} className="space-y-6">
               {/* Email field */}
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-ink mb-2">
@@ -102,8 +104,10 @@ export function LoginView({
               {/* Remember me and forgot password */}
               <div className="flex items-center justify-between">
                 <label className="flex items-center">
-                  <input 
-                    type="checkbox" 
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMeChecked(e.target.checked)}
                     className="w-4 h-4 text-orange-500 bg-surface-secondary border-line rounded focus:ring-orange-500 focus:ring-2"
                   />
                   <span className="ml-2 text-sm text-ink-secondary">Remember me</span>
