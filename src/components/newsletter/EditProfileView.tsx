@@ -21,6 +21,7 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
   const [locationSuggestions, setLocationSuggestions] = useState<string[]>([]);
   const [isSearchingLocation, setIsSearchingLocation] = useState(false);
   const [fileError, setFileError] = useState<string>('');
+  const [uploading, setUploading] = useState(false);
 
   const searchLocations = async (query: string) => {
     if (query.length < 2) {
@@ -98,17 +99,17 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
     }
   };
 
-  const compressImage = (file: File): Promise<string> => {
+  const compressImage = (file: File): Promise<Blob> => {
     return new Promise((resolve, reject) => {
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       const img = new Image();
-      
+
       img.onload = () => {
         const maxWidth = 600;
         const maxHeight = 600;
         let { width, height } = img;
-        
+
         if (width > height) {
           if (width > maxWidth) {
             height = (height * maxWidth) / width;
@@ -120,14 +121,21 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
             height = maxHeight;
           }
         }
-        
+
         canvas.width = width;
         canvas.height = height;
-        
+
         ctx?.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/png', 1.0));
+        canvas.toBlob(
+          (blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('Failed to compress image'));
+          },
+          'image/jpeg',
+          0.85
+        );
       };
-      
+
       img.onerror = () => reject(new Error('Failed to load image'));
       img.src = URL.createObjectURL(file);
     });
@@ -136,17 +144,51 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
   const handleProfilePictureChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     setFileError('');
-    
-    if (file) {
-      try {
-        const compressedImage = await compressImage(file);
-        setEditedProfile({
-          ...editedProfile,
-          profilePicture: compressedImage
-        });
-      } catch (error) {
-        setFileError('Failed to process image');
+
+    if (!file) return;
+
+    setUploading(true);
+
+    try {
+      const { supabase } = await import('../../utils/supabase');
+      const { data: { user } } = await supabase.auth.getUser();
+
+      if (!user) {
+        setFileError('You must be logged in to upload a picture.');
+        setUploading(false);
+        return;
       }
+
+      const compressedBlob = await compressImage(file);
+      const filePath = user.id + '/avatar-' + Date.now() + '.jpg';
+
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, compressedBlob, {
+          contentType: 'image/jpeg',
+          upsert: true,
+        });
+
+      if (uploadError) {
+        console.error('Avatar upload error:', uploadError);
+        setFileError('Failed to upload image. Please try again.');
+        setUploading(false);
+        return;
+      }
+
+      const { data: publicUrlData } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      setEditedProfile({
+        ...editedProfile,
+        profilePicture: publicUrlData.publicUrl,
+      });
+    } catch (error) {
+      console.error('Error processing image:', error);
+      setFileError('Failed to process image');
+    } finally {
+      setUploading(false);
     }
   };
 
