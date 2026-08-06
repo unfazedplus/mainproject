@@ -84,12 +84,12 @@ export function ArticleView({
       </header>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <button 
-          onClick={() => navigate('/')} 
-          className="mb-6 flex items-center gap-2 px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors duration-200 shadow-custom text-sm font-medium min-h-0 min-w-0"
+        <button
+          onClick={() => navigate('/')}
+          className="mb-6 p-2 sm:p-2.5 rounded-xl bg-surface-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 text-ink-secondary hover:text-orange-500 transition-all duration-200 shadow-custom"
+          aria-label="Back to Newsletter"
         >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Newsletter
+          <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
         <article className="bg-surface border border-line rounded-xl shadow-custom hover:shadow-lg transition-all duration-200 p-8">
@@ -189,13 +189,13 @@ export function ArticleView({
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                   ref={commentInputRef}
-                  className="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors duration-200"
+                  className="flex-1 min-w-0 px-4 py-3 border border-line rounded-lg bg-surface-secondary text-ink placeholder-text-ink-muted focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200"
                   placeholder="Add a comment..."
                 />
                 <button
                   onClick={() => handleAddComment(article.id)}
                   disabled={!newComment.trim()}
-                  className="px-4 py-3 bg-surface-500 hover:bg-surface-600 disabled:bg-gray-300 disabled:dark:bg-gray-600 text-white rounded-lg transition-colors duration-200 disabled:cursor-not-allowed"
+                  className="flex-shrink-0 px-4 py-3 bg-orange-500 hover:bg-orange-600 disabled:bg-surface-tertiary disabled:text-ink-muted text-white rounded-lg transition-colors duration-200 disabled:cursor-not-allowed"
                 >
                   <Send className="w-4 h-4" />
                 </button>
