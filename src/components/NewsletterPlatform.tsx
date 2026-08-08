@@ -383,7 +383,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       if (fallbackProfile) {
         console.log('✅ Using profile from localStorage');
         setUserProfile(fallbackProfile);
-        fetchLikedPostsForUser());
+        setLikedPosts(await fetchLikedPostsForUser());
         navigate('/');
         return;
       }
@@ -680,8 +680,6 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
               setCurrentView={handleViewChange}
               accountSettings={accountSettings}
               setAccountSettings={setAccountSettings}
-              handleLogout
-              ={handleLogout}
             />
           </ProtectedRoute>
         }
@@ -698,6 +696,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
               viewArticle={viewArticle}
               accountSettings={accountSettings}
               setAccountSettings={setAccountSettings}
+              handleLogout={handleLogout}
             />
           </ProtectedRoute>
         }
