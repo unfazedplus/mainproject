@@ -19,14 +19,14 @@ import ThemeWrapper from "../ThemeWrapper";
 
 interface ArticleViewProps {
   article: Newsletter;
-  likedPosts: Set<number>;
-  bookmarkedPosts: Set<number>;
-  toggleLike: (postId: number) => void;
-  toggleBookmark: (postId: number) => void;
+  likedPosts: Set<string>;
+  bookmarkedPosts: Set<string>;
+  toggleLike: (postId: string) => void;
+  toggleBookmark: (postId: string) => void;
   newComment: string;
   setNewComment: (comment: string) => void;
-  handleAddComment: (postId: number) => void;
-  handleDeleteComment: (postId: number, commentId: number) => void;
+  handleAddComment: (postId: string) => void;
+  handleDeleteComment: (postId: string, commentId: number) => void;
   setCurrentView: (view: "login" | "home" | "article" | "create") => void;
   accountSettings: AccountSettings;
   setAccountSettings: (settings: AccountSettings) => void;
@@ -155,7 +155,7 @@ export function ArticleView({
               >
                 <Heart className={`w-4 h-4 ${likedPosts.has(article.id) ? 'fill-current' : ''}`} />
                 <span className="text-sm font-medium">
-                  {article.likes + (likedPosts.has(article.id) ? 1 : 0)}
+                  {article.likes}
                 </span>
               </button>
               <button className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors duration-200">

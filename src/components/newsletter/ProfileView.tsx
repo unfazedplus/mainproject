@@ -13,6 +13,7 @@ interface ProfileViewProps {
   viewArticle: (articleId: number) => void;
   accountSettings: AccountSettings;
   setAccountSettings: (settings: AccountSettings) => void;
+  handleLogout: () => void;
 }
 
 export function ProfileView({ 
@@ -22,7 +23,8 @@ export function ProfileView({
   newsletters, 
   viewArticle, 
   accountSettings, 
-  setAccountSettings 
+  setAccountSettings,
+  handleLogout
 }: ProfileViewProps) {
   const [showPhotoModal, setShowPhotoModal] = useState(false);
   const bookmarkedNewsletters = newsletters.filter(newsletter => bookmarkedPosts.has(newsletter.id));
@@ -203,7 +205,7 @@ export function ProfileView({
             <span className="font-medium text-ink">Account Settings</span>
           </button>
           <button 
-            onClick={() => setCurrentView('login')}
+            onClick={handleLogout}
             className="flex items-center gap-3 p-4 border border-red-200 rounded-xl hover:border-red-300 hover:bg-red-50 transition-colors"
           >
             <LogOut className="w-5 h-5 text-red-500" />

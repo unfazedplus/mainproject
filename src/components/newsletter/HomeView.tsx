@@ -11,11 +11,11 @@ import type { Newsletter, StatItem, ViewType, AccountSettings } from "../../type
 
 interface HomeViewProps {
   newsletters: Newsletter[];
-  likedPosts: Set<number>;
-  bookmarkedPosts: Set<number>;
-  toggleLike: (postId: number) => void;
-  toggleBookmark: (postId: number) => void;
-  viewArticle: (articleId: number) => void;
+  likedPosts: Set<string>;
+  bookmarkedPosts: Set<string>;
+  toggleLike: (postId: string) => void;
+  toggleBookmark: (postId: string) => void;
+  viewArticle: (articleId: string) => void;
   setCurrentView: (view: ViewType) => void;
   stats: StatItem[];
   showProfile: boolean;

@@ -112,7 +112,7 @@ export function NewsletterCard({
               }`}
             >
               <Heart className={`w-3 h-3 sm:w-4 sm:h-4 ${isLiked ? 'fill-current' : ''}`} />
-              <span className="text-xs sm:text-sm font-medium">{newsletter.likes + (isLiked ? 1 : 0)}</span>
+              <span className="text-xs sm:text-sm font-medium">{newsletter.likes}</span>
             </button>
             
             <button

@@ -4,11 +4,11 @@ import type { Newsletter } from "../../types/newsletter";
 
 interface MainContentProps {
   newsletters: Newsletter[];
-  likedPosts: Set<number>;
-  bookmarkedPosts: Set<number>;
-  toggleLike: (postId: number) => void;
-  toggleBookmark: (postId: number) => void;
-  viewArticle: (articleId: number) => void;
+  likedPosts: Set<string>;
+  bookmarkedPosts: Set<string>;
+  toggleLike: (postId: string) => void;
+  toggleBookmark: (postId: string) => void;
+  viewArticle: (articleId: string) => void;
   searchQuery: string;
   handleShare: (newsletter: Newsletter) => void;
 }

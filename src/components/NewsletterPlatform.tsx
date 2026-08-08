@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Routes, Route, useNavigate, useParams } from "react-router-dom";
 import * as storage from "../utils/storage";
+import { supabase } from "../utils/supabase";
 import { fetchNewsletters, createNewsletter } from "../utils/newsletters";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { auth } from "../utils/auth";
@@ -135,9 +136,9 @@ export default function NewsletterPlatform() {
   const [showProfile, setShowProfile] = useState(false);
 
   // Initialize state with data from storage
-  const [likedPosts, setLikedPosts] = useState<Set<number>>(new Set());
+  const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
 
-  const [bookmarkedPosts, setBookmarkedPosts] = useState<Set<number>>(new Set());
+  const [bookmarkedPosts, setBookmarkedPosts] = useState<Set<string>>(new Set());
 
   const [loginData, setLoginData] = useState<{
     email: string;
@@ -193,13 +194,30 @@ export default function NewsletterPlatform() {
     navigate(`/${view === "home" ? "" : view}`);
   };
 
+const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return new Set();
+
+    const { data, error } = await supabase
+      .from('likes')
+      .select('post_id')
+      .eq('user_id', user.id);
+
+    if (error) {
+      console.error('Failed to fetch liked posts:', error);
+      return new Set();
+    }
+
+    return new Set((data || []).map((row: any) => row.post_id));
+  };
+
   // Load data from storage on mount
   useEffect(() => {
     const initializeData = async () => {
       try {
         // Load all data from storage
         const [liked, bookmarked, login, signup, newslettersData, profile, settings, search] = await Promise.all([
-          storage.getLikedPosts(new Set()),
+          fetchLikedPostsForUser(),
           storage.getBookmarkedPosts(new Set()),
           storage.getLoginData({ email: "", password: "" }),
           storage.getSignupData({ name: "", email: "", password: "", confirmPassword: "", department: "" }),
@@ -257,7 +275,7 @@ export default function NewsletterPlatform() {
     const saveData = async () => {
       try {
         await Promise.all([
-          storage.setLikedPosts(likedPosts),
+        
           storage.setBookmarkedPosts(bookmarkedPosts),
           storage.setLoginData(loginData),
           storage.setSignupData(signupData),
@@ -283,17 +301,64 @@ export default function NewsletterPlatform() {
     searchQuery,
   ]);
 
-  const toggleLike = (postId: number) => {
-    const newLiked = new Set(likedPosts);
-    if (newLiked.has(postId)) {
-      newLiked.delete(postId);
-    } else {
-      newLiked.add(postId);
+  const toggleLike = async (postId: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      alert('You must be logged in to like a post.');
+      return;
     }
-    setLikedPosts(newLiked);
+
+    const isLiked = likedPosts.has(postId);
+
+    if (isLiked) {
+      const { error } = await supabase
+        .from('likes')
+        .delete()
+        .eq('post_id', postId)
+        .eq('user_id', user.id);
+
+      if (error) {
+        console.error('Failed to unlike post:', error);
+        return;
+      }
+
+      const newLiked = new Set(likedPosts);
+      newLiked.delete(postId);
+      setLikedPosts(newLiked);
+      setNewsletters(newsletters.map(n => n.id === postId ? { ...n, likes: Math.max(0, n.likes - 1) } : n));
+    } else {
+      const { error } = await supabase
+        .from('likes')
+        .insert({ post_id: postId, user_id: user.id });
+
+      if (error) {
+        console.error('Failed to like post:', error);
+        return;
+      }
+
+      const newLiked = new Set(likedPosts);
+      newLiked.add(postId);
+      setLikedPosts(newLiked);
+      setNewsletters(newsletters.map(n => n.id === postId ? { ...n, likes: n.likes + 1 } : n));
+    }
   };
 
-  const toggleBookmark = (postId: number) => {
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setLikedPosts(new Set());
+    setBookmarkedPosts(new Set());
+    setUserProfile({
+      name: "",
+      email: "",
+      location: "",
+      profilePicture: "",
+      department: "Product Team",
+      joinedDate: "January 2024",
+    });
+    navigate('/login');
+  };
+
+  const toggleBookmark = (postId: string) => {
     const newBookmarked = new Set(bookmarkedPosts);
     if (newBookmarked.has(postId)) {
       newBookmarked.delete(postId);
@@ -318,6 +383,7 @@ export default function NewsletterPlatform() {
       if (fallbackProfile) {
         console.log('✅ Using profile from localStorage');
         setUserProfile(fallbackProfile);
+        fetchLikedPostsForUser());
         navigate('/');
         return;
       }
@@ -330,6 +396,7 @@ export default function NewsletterPlatform() {
         department: result.user.department,
         joinedDate: profileData?.created_at ? new Date(profileData.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'January 2024'
       });
+      setLikedPosts(await fetchLikedPostsForUser());
       navigate('/');
     } else {
       alert(result.message);
@@ -429,7 +496,7 @@ export default function NewsletterPlatform() {
     }
   };
 
-  const handleAddComment = (postId: number) => {
+  const handleAddComment = (postId: string) => {
     if (!newComment.trim()) return;
 
     const updatedNewsletters = newsletters.map((newsletter) => {
@@ -457,7 +524,7 @@ export default function NewsletterPlatform() {
     setNewComment("");
   };
 
-  const handleDeleteComment = (postId: number, commentId: number) => {
+  const handleDeleteComment = (postId: string, commentId: number) => {
     const updatedNewsletters = newsletters.map((newsletter) => {
       if (newsletter.id === postId && newsletter.commentsList) {
         const filteredComments = newsletter.commentsList.filter(
@@ -475,7 +542,7 @@ export default function NewsletterPlatform() {
     setNewsletters(updatedNewsletters);
   };
 
-  const viewArticle = (articleId: number) => {
+  const viewArticle = (articleId:string) => {
     navigate(`/article/${articleId}`);
   };
 
@@ -519,9 +586,8 @@ export default function NewsletterPlatform() {
     setAccountSettings,
   }: any) => {
     const { id } = useParams<{ id: string }>();
-    const articleId = parseInt(id || "1");
     const article =
-      newsletters.find((n: Newsletter) => n.id === articleId) || newsletters[0];
+      newsletters.find((n: Newsletter) => n.id === id) || newsletters[0];
 
     return (
       <ArticleView
@@ -614,6 +680,8 @@ export default function NewsletterPlatform() {
               setCurrentView={handleViewChange}
               accountSettings={accountSettings}
               setAccountSettings={setAccountSettings}
+              handleLogout
+              ={handleLogout}
             />
           </ProtectedRoute>
         }
