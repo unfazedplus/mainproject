@@ -136,11 +136,27 @@ export async function getUserProfile(defaultValue: any) {
 }
 
 export async function setAccountSettings(accountSettings: any) {
-  return setStorageItem(STORAGE_KEYS.accountSettings, accountSettings);
+  let userId = 'default';
+  try {
+    const { supabase } = await import('./supabase');
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user?.id) userId = user.id;
+  } catch (error) {
+    console.warn('Could not get user for account settings, using default:', error);
+  }
+  return setStorageItem(`${STORAGE_KEYS.accountSettings}_${userId}`, accountSettings);
 }
 
 export async function getAccountSettings(defaultValue: any) {
-  return getStorageItem(STORAGE_KEYS.accountSettings, defaultValue);
+  let userId = 'default';
+  try {
+    const { supabase } = await import('./supabase');
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user?.id) userId = user.id;
+  } catch (error) {
+    console.warn('Could not get user for account settings, using default:', error);
+  }
+  return getStorageItem(`${STORAGE_KEYS.accountSettings}_${userId}`, defaultValue);
 }
 
 export async function setSearchQuery(searchQuery: string) {

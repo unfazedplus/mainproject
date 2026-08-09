@@ -189,6 +189,7 @@ export default function NewsletterPlatform() {
   });
 
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
 
   const handleViewChange = (view: string) => {
     navigate(`/${view === "home" ? "" : view}`);
@@ -256,11 +257,13 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         setSearchQuery(search);
       } catch (error) {
         console.error("Failed to load data from storage:", error);
+        alert("DEBUG - Load failed: " + (error instanceof Error ? error.message : String(error)));
         // Don't throw the error to prevent app crash
       }
     };
-
-    initializeData();
+    initializeData().then(() => {
+      setHasLoadedInitialData(true);
+    });
   }, []);
 
   // Initialize theme on app start
@@ -289,8 +292,10 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       }
     };
 
-    saveData();
-  }, [
+    if (hasLoadedInitialData) {
+      saveData();}
+    }, [
+    hasLoadedInitialData,
     likedPosts,
     bookmarkedPosts,
     loginData,
@@ -347,6 +352,11 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     await supabase.auth.signOut();
     setLikedPosts(new Set());
     setBookmarkedPosts(new Set());
+    setAccountSettings({
+      theme: "light",
+      notifications: { email: true, push: true, newsletter: true },
+      privacy: { profileVisible: true, showActivity: true },
+    });
     setUserProfile({
       name: "",
       email: "",
@@ -384,6 +394,11 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         console.log('✅ Using profile from localStorage');
         setUserProfile(fallbackProfile);
         setLikedPosts(await fetchLikedPostsForUser());
+        setAccountSettings(await storage.getAccountSettings({
+          theme: "light",
+          notifications: { email: true, push: true, newsletter: true },
+          privacy: { profileVisible: true, showActivity: true },
+        }));
         navigate('/');
         return;
       }
@@ -397,6 +412,11 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         joinedDate: profileData?.created_at ? new Date(profileData.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'January 2024'
       });
       setLikedPosts(await fetchLikedPostsForUser());
+      setAccountSettings(await storage.getAccountSettings({
+        theme: "light",
+        notifications: { email: true, push: true, newsletter: true },
+        privacy: { profileVisible: true, showActivity: true },
+      }));
       navigate('/');
     } else {
       alert(result.message);
