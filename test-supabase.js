@@ -1,8 +1,13 @@
 // Test Supabase connection
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = 'https://hrksmhxumhypxsujfivd.supabase.co';
-const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhya3NtaHh1bWh5cHhzdWpmaXZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk5MTk1NzksImV4cCI6MjA3NTQ5NTU3OX0.hma8Hh_l5AQ9A6iK0cCyCZtJRaJ_NepqAy-g8IAr2RE';
+const supabaseUrl = process.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !supabaseAnonKey) {
+  console.error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in .env');
+  process.exit(1);
+}
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
@@ -11,7 +16,7 @@ async function testConnection() {
     console.log('Testing Supabase connection...');
     
     // Test basic connection
-    const { data, error } = await supabase.from('profiles').select('count').limit(1);
+    const { error } = await supabase.from('profiles').select('id').limit(1);
     
     if (error) {
       console.error('Connection test failed:', error);
@@ -26,4 +31,6 @@ async function testConnection() {
   }
 }
 
-testConnection();
+testConnection().then((connected) => {
+  if (!connected) process.exitCode = 1;
+});

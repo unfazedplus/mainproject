@@ -5,7 +5,14 @@ import { supabase } from "../utils/supabase";
 import { fetchNewsletters, createNewsletter } from "../utils/newsletters";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { auth } from "../utils/auth";
-import { formatNewsletterDate, createNewsletterTimestamp } from "../utils/dateFormatter";
+import {
+  applyCommentsToNewsletters,
+  createComment,
+  deleteComment,
+  fetchBookmarkedPostsForUser,
+  fetchCommentsForNewsletters,
+  setPostBookmark,
+} from "../utils/engagement";
 import { LandingView } from "./newsletter/LandingView";
 import { LoginView } from "./newsletter/LoginView";
 import { SignupView } from "./newsletter/SignupView";
@@ -19,6 +26,7 @@ import { FeedbackView } from "./newsletter/FeedbackView";
 import { TaskManagerView } from "./newsletter/TaskManagerView";
 import { SurveyView } from "./newsletter/SurveyView"
 import { ResetPasswordView } from "./newsletter/ResetPasswordView";
+import { useToast } from "../hooks/useToast";
 import "../styles/tailwindcss.css";
 import "../styles/pwa.css";
 
@@ -36,18 +44,94 @@ interface ArticleViewWrapperProps {
   likedPosts: Set<string>;
   bookmarkedPosts: Set<string>;
   toggleLike: (postId: string) => void;
-  toggleBookmark: (postId: string) => void;
+  toggleBookmark: (postId: string) => Promise<void>;
   newComment: string;
   setNewComment: (comment: string) => void;
-  handleAddComment: (postId: string) => void;
-  handleDeleteComment: (postId: string, commentId: number) => void;
+  handleAddComment: (postId: string) => Promise<void>;
+  handleDeleteComment: (postId: string, commentId: string) => Promise<void>;
+  bookmarkingPosts: Set<string>;
+  isSubmittingComment: boolean;
+  deletingCommentId: string | null;
   setCurrentView: (view: string) => void;
   accountSettings: AccountSettings;
   setAccountSettings: (settings: AccountSettings) => void;
 }
 
+async function loadEngagementForNewsletters(
+  newsletters: Newsletter[],
+  fallbackBookmarks: Set<string>,
+) {
+  const [bookmarksResult, commentsResult] = await Promise.allSettled([
+    fetchBookmarkedPostsForUser(),
+    fetchCommentsForNewsletters(newsletters.map((newsletter) => newsletter.id)),
+  ]);
+
+  if (bookmarksResult.status === 'rejected') {
+    console.warn('Using locally cached bookmarks:', bookmarksResult.reason);
+  }
+
+  if (commentsResult.status === 'rejected') {
+    console.warn('Comments could not be loaded:', commentsResult.reason);
+  }
+
+  return {
+    bookmarkedPosts: bookmarksResult.status === 'fulfilled'
+      ? bookmarksResult.value
+      : fallbackBookmarks,
+    newsletters: commentsResult.status === 'fulfilled'
+      ? applyCommentsToNewsletters(newsletters, commentsResult.value)
+      : newsletters,
+  };
+}
+
+function ArticleViewWrapper({
+  newsletters,
+  likedPosts,
+  bookmarkedPosts,
+  toggleLike,
+  toggleBookmark,
+  newComment,
+  setNewComment,
+  handleAddComment,
+  handleDeleteComment,
+  bookmarkingPosts,
+  isSubmittingComment,
+  deletingCommentId,
+  setCurrentView,
+  accountSettings,
+  setAccountSettings,
+}: ArticleViewWrapperProps) {
+  const { id } = useParams<{ id: string }>();
+  const article = newsletters.find((newsletter) => newsletter.id === id) || newsletters[0];
+
+  if (!article) {
+    return <div className="min-h-screen flex items-center justify-center">Article not found.</div>;
+  }
+
+  return (
+    <ArticleView
+      article={article}
+      likedPosts={likedPosts}
+      bookmarkedPosts={bookmarkedPosts}
+      toggleLike={toggleLike}
+      toggleBookmark={toggleBookmark}
+      newComment={newComment}
+      setNewComment={setNewComment}
+      handleAddComment={handleAddComment}
+      handleDeleteComment={handleDeleteComment}
+      isBookmarkSaving={bookmarkingPosts.has(article.id)}
+      isSubmittingComment={isSubmittingComment}
+      deletingCommentId={deletingCommentId}
+      setCurrentView={setCurrentView}
+      accountSettings={accountSettings}
+      setAccountSettings={setAccountSettings}
+    />
+  );
+}
+
 export default function NewsletterPlatform() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [showProfile, setShowProfile] = useState(false);
 
   // Initialize state with data from storage
@@ -105,6 +189,12 @@ export default function NewsletterPlatform() {
 
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isSigningUp, setIsSigningUp] = useState(false);
+  const [isCreatingPost, setIsCreatingPost] = useState(false);
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+  const [bookmarkingPosts, setBookmarkingPosts] = useState<Set<string>>(new Set());
+  const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
 
   const handleViewChange = (view: string) => {
     navigate(`/${view === "home" ? "" : view}`);
@@ -132,7 +222,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     const initializeData = async () => {
       try {
         // Load all data from storage
-        const [liked, bookmarked, login, signup, newslettersData, profile, settings, search] = await Promise.all([
+        const [liked, cachedBookmarks, login, signup, newslettersData, profile, settings, search] = await Promise.all([
           fetchLikedPostsForUser(),
           storage.getBookmarkedPosts(new Set()),
           storage.getLoginData({ email: "", password: "" }),
@@ -160,26 +250,27 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
           }),
           storage.getSearchQuery(""),
         ]);
+        const engagement = await loadEngagementForNewsletters(newslettersData, cachedBookmarks);
 
         // Set all states with loaded data
         setLikedPosts(liked);
-        setBookmarkedPosts(bookmarked);
+        setBookmarkedPosts(engagement.bookmarkedPosts);
         setLoginData(login);
         setSignupData(signup);
-        setNewsletters(newslettersData);
+        setNewsletters(engagement.newsletters);
         setUserProfile(profile);
         setAccountSettings(settings);
         setSearchQuery(search);
       } catch (error) {
         console.error("Failed to load data from storage:", error);
-        alert("DEBUG - Load failed: " + (error instanceof Error ? error.message : String(error)));
+        showToast('Some saved data could not be loaded. You can continue using the app.', 'warning');
         // Don't throw the error to prevent app crash
       }
     };
     initializeData().then(() => {
       setHasLoadedInitialData(true);
     });
-  }, []);
+  }, [showToast]);
 
   // Initialize theme on app start
   useEffect(() => {
@@ -211,11 +302,9 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       saveData();}
     }, [
     hasLoadedInitialData,
-    likedPosts,
     bookmarkedPosts,
     loginData,
     signupData,
-    newsletters,
     userProfile,
     accountSettings,
     searchQuery,
@@ -224,7 +313,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
   const toggleLike = async (postId: string) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      alert('You must be logged in to like a post.');
+      showToast('You must be signed in to like a post.', 'warning');
       return;
     }
 
@@ -239,6 +328,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
 
       if (error) {
         console.error('Failed to unlike post:', error);
+        showToast('Could not update the post reaction.', 'error');
         return;
       }
 
@@ -253,6 +343,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
 
       if (error) {
         console.error('Failed to like post:', error);
+        showToast('Could not update the post reaction.', 'error');
         return;
       }
 
@@ -278,98 +369,151 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       joinedDate: "January 2024",
     });
     navigate('/login');
+    showToast('You have been signed out.', 'success');
   };
 
-  const toggleBookmark = (postId: string) => {
-    const newBookmarked = new Set(bookmarkedPosts);
-    if (newBookmarked.has(postId)) {
-      newBookmarked.delete(postId);
-    } else {
-      newBookmarked.add(postId);
+  const toggleBookmark = async (postId: string) => {
+    if (bookmarkingPosts.has(postId)) return;
+
+    const shouldBookmark = !bookmarkedPosts.has(postId);
+    setBookmarkingPosts((current) => new Set(current).add(postId));
+
+    try {
+      await setPostBookmark(postId, shouldBookmark);
+      setBookmarkedPosts((current) => {
+        const next = new Set(current);
+        if (shouldBookmark) next.add(postId);
+        else next.delete(postId);
+        return next;
+      });
+      showToast(shouldBookmark ? 'Post saved.' : 'Post removed from saved items.', 'success');
+    } catch (error) {
+      console.error('Failed to persist bookmark:', error);
+      setBookmarkedPosts((current) => {
+        const next = new Set(current);
+        if (shouldBookmark) next.add(postId);
+        else next.delete(postId);
+        return next;
+      });
+      showToast('Bookmark saved on this device only. Apply the database migration to sync it.', 'warning', 6000);
+    } finally {
+      setBookmarkingPosts((current) => {
+        const next = new Set(current);
+        next.delete(postId);
+        return next;
+      });
     }
-    setBookmarkedPosts(newBookmarked);
+  };
+
+  const refreshEngagementData = async () => {
+    const [liked, cachedBookmarks, newslettersData] = await Promise.all([
+      fetchLikedPostsForUser(),
+      storage.getBookmarkedPosts(new Set()),
+      fetchNewsletters(),
+    ]);
+    const engagement = await loadEngagementForNewsletters(newslettersData, cachedBookmarks);
+
+    setLikedPosts(liked);
+    setBookmarkedPosts(engagement.bookmarkedPosts);
+    setNewsletters(engagement.newsletters);
   };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    const result = await auth.login(loginData);
-    
-    if (result.success && result.user) {
-      const profileData = result.profileData;
-      
-      const { profileCache } = await import('../utils/profileCache');
-      const fallbackProfile = profileCache.getProfile(result.user.id);
-      
-      if (fallbackProfile) {
-        console.log('✅ Using profile from localStorage');
-        setUserProfile(fallbackProfile);
-        setLikedPosts(await fetchLikedPostsForUser());
-        setAccountSettings(await storage.getAccountSettings({
-          theme: "light",
-          notifications: { email: true, push: true, newsletter: true },
-          privacy: { profileVisible: true, showActivity: true },
-        }));
+    if (isLoggingIn) return;
+
+    setIsLoggingIn(true);
+    try {
+      const result = await auth.login(loginData);
+
+      if (result.success && result.user) {
+        const profileData = result.profileData;
+        const { profileCache } = await import('../utils/profileCache');
+        const fallbackProfile = profileCache.getProfile(result.user.id);
+
+        if (fallbackProfile) {
+          setUserProfile(fallbackProfile);
+        } else {
+          setUserProfile({
+            name: result.user.name,
+            email: result.user.email,
+            location: profileData?.location || '',
+            profilePicture: profileData?.avatar_url || '',
+            department: result.user.department,
+            joinedDate: profileData?.created_at ? new Date(profileData.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'January 2024'
+          });
+        }
+
+        const [, settings] = await Promise.all([
+          refreshEngagementData(),
+          storage.getAccountSettings({
+            theme: "light",
+            notifications: { email: true, push: true, newsletter: true },
+            privacy: { profileVisible: true, showActivity: true },
+          }),
+        ]);
+        setAccountSettings(settings);
         navigate('/');
-        return;
+        showToast('Welcome back.', 'success');
+      } else {
+        showToast(result.message, 'error');
       }
-      
-      setUserProfile({
-        name: result.user.name,
-        email: result.user.email,
-        location: profileData?.location || '',
-        profilePicture: profileData?.avatar_url || '',
-        department: result.user.department,
-        joinedDate: profileData?.created_at ? new Date(profileData.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'January 2024'
-      });
-      setLikedPosts(await fetchLikedPostsForUser());
-      setAccountSettings(await storage.getAccountSettings({
-        theme: "light",
-        notifications: { email: true, push: true, newsletter: true },
-        privacy: { profileVisible: true, showActivity: true },
-      }));
-      navigate('/');
-    } else {
-      alert(result.message);
+    } catch (error) {
+      console.error('Login failed:', error);
+      showToast('Unable to sign in right now. Please try again.', 'error');
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    const result = await auth.signup(signupData);
-    
-    if (result.success && result.user) {
-      setUserProfile({
-        name: result.user.name,
-        email: result.user.email,
-        location: '',
-        profilePicture: '',
-        department: result.user.department,
-        joinedDate: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-      });
-      
-      alert(result.message);
-      
-      if (result.message.includes('check your email')) {
-        navigate('/login');
+    if (isSigningUp) return;
+
+    setIsSigningUp(true);
+    try {
+      const result = await auth.signup(signupData);
+
+      if (result.success && result.user) {
+        setUserProfile({
+          name: result.user.name,
+          email: result.user.email,
+          location: '',
+          profilePicture: '',
+          department: result.user.department,
+          joinedDate: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+        });
+
+        showToast(result.message, 'success', 6000);
+
+        if (result.message.includes('check your email')) {
+          navigate('/login');
+        } else {
+          await refreshEngagementData();
+          navigate('/');
+        }
       } else {
-        navigate('/');
+        showToast(result.message, 'error');
       }
-    } else {
-      alert(result.message);
+    } catch (error) {
+      console.error('Signup failed:', error);
+      showToast('Unable to create your account right now. Please try again.', 'error');
+    } finally {
+      setIsSigningUp(false);
     }
   };
 
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isCreatingPost) return;
 
+    setIsCreatingPost(true);
     try {
       const { supabase } = await import('../utils/supabase');
       const { data: { user } } = await supabase.auth.getUser();
 
       if (!user) {
-        alert("You must be logged in to create a post.");
+        showToast('You must be signed in to create a post.', 'warning');
         return;
       }
 
@@ -408,7 +552,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       });
 
       if (!created) {
-        alert("Failed to create post. Please try again.");
+        showToast('Failed to create the post. Please try again.', 'error');
         return;
       }
 
@@ -421,63 +565,61 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         images: [],
       });
       navigate("/");
+      showToast('Post published successfully.', 'success');
     } catch (error) {
       console.error("Error creating post:", error);
-      alert("Failed to create post. Images may be too large.");
+      showToast('Failed to create the post. Check the images and try again.', 'error');
+    } finally {
+      setIsCreatingPost(false);
     }
   };
 
-  const handleAddComment = (postId: string) => {
-    if (!newComment.trim()) return;
+  const handleAddComment = async (postId: string) => {
+    if (!newComment.trim() || isSubmittingComment) return;
 
-    const updatedNewsletters = newsletters.map((newsletter) => {
-      if (newsletter.id === postId) {
-        const comments = newsletter.commentsList || [];
-        const commentTimestamp = createNewsletterTimestamp();
-        const newCommentObj = {
-          id: comments.length + 1,
-          author: "You",
-          text: newComment,
-          date: formatNewsletterDate(commentTimestamp),
-          createdAt: commentTimestamp,
-        };
-
-        return {
-          ...newsletter,
-          comments: newsletter.comments + 1,
-          commentsList: [...comments, newCommentObj],
-        };
-      }
-      return newsletter;
-    });
-
-    setNewsletters(updatedNewsletters);
-    setNewComment("");
+    setIsSubmittingComment(true);
+    try {
+      const comment = await createComment(postId, newComment, userProfile.name);
+      setNewsletters((current) => current.map((newsletter) => {
+        if (newsletter.id !== postId) return newsletter;
+        const commentsList = [...(newsletter.commentsList || []), comment];
+        return { ...newsletter, comments: commentsList.length, commentsList };
+      }));
+      setNewComment("");
+      showToast('Comment posted.', 'success');
+    } catch (error) {
+      console.error('Failed to post comment:', error);
+      showToast(error instanceof Error ? error.message : 'Could not post the comment.', 'error');
+    } finally {
+      setIsSubmittingComment(false);
+    }
   };
 
-  const handleDeleteComment = (postId: string, commentId: number) => {
-    const updatedNewsletters = newsletters.map((newsletter) => {
-      if (newsletter.id === postId && newsletter.commentsList) {
-        const filteredComments = newsletter.commentsList.filter(
-          (comment) => comment.id !== commentId
-        );
-        return {
-          ...newsletter,
-          comments: newsletter.comments - 1,
-          commentsList: filteredComments,
-        };
-      }
-      return newsletter;
-    });
+  const handleDeleteComment = async (postId: string, commentId: string) => {
+    if (deletingCommentId) return;
 
-    setNewsletters(updatedNewsletters);
+    setDeletingCommentId(commentId);
+    try {
+      await deleteComment(commentId);
+      setNewsletters((current) => current.map((newsletter) => {
+        if (newsletter.id !== postId || !newsletter.commentsList) return newsletter;
+        const commentsList = newsletter.commentsList.filter((comment) => comment.id !== commentId);
+        return { ...newsletter, comments: commentsList.length, commentsList };
+      }));
+      showToast('Comment deleted.', 'success');
+    } catch (error) {
+      console.error('Failed to delete comment:', error);
+      showToast(error instanceof Error ? error.message : 'Could not delete the comment.', 'error');
+    } finally {
+      setDeletingCommentId(null);
+    }
   };
 
   const viewArticle = (articleId:string) => {
     navigate(`/article/${articleId}`);
   };
 
-  const handleShare = (newsletter: Newsletter) => {
+  const handleShare = async (newsletter: Newsletter) => {
     const shareData = {
       title: newsletter.title,
       text: newsletter.excerpt,
@@ -485,12 +627,23 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     };
 
     if (navigator.share) {
-      navigator.share(shareData);
+      try {
+        await navigator.share(shareData);
+      } catch (error) {
+        if ((error as Error).name !== 'AbortError') {
+          showToast('Could not open the share menu.', 'error');
+        }
+      }
     } else {
-      navigator.clipboard.writeText(
-        `${newsletter.title}\n${newsletter.excerpt}\n${window.location.href}`
-      );
-      alert("Link copied to clipboard!");
+      try {
+        await navigator.clipboard.writeText(
+          `${newsletter.title}\n${newsletter.excerpt}\n${window.location.href}`
+        );
+        showToast('Post link copied to the clipboard.', 'success');
+      } catch (error) {
+        console.error('Failed to copy post link:', error);
+        showToast('Could not copy the post link.', 'error');
+      }
     }
   };
 
@@ -500,47 +653,6 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     { icon: MessageCircle, label: "Discussions", value: "89", change: "+23%" },
     { icon: TrendingUp, label: "Engagement", value: "94%", change: "+5%" },
   ];
-
-  // Wrapper component for ArticleView to handle URL params
-  const ArticleViewWrapper = ({
-    newsletters,
-    likedPosts,
-    bookmarkedPosts,
-    toggleLike,
-    toggleBookmark,
-    newComment,
-    setNewComment,
-    handleAddComment,
-    handleDeleteComment,
-    setCurrentView,
-    accountSettings,
-    setAccountSettings,
-  }: ArticleViewWrapperProps) => {
-    const { id } = useParams<{ id: string }>();
-    const article =
-      newsletters.find((n: Newsletter) => n.id === id) || newsletters[0];
-
-    if (!article) {
-      return <div className="min-h-screen flex items-center justify-center">Article not found.</div>;
-    }
-
-    return (
-      <ArticleView
-        article={article}
-        likedPosts={likedPosts}
-        bookmarkedPosts={bookmarkedPosts}
-        toggleLike={toggleLike}
-        toggleBookmark={toggleBookmark}
-        newComment={newComment}
-        setNewComment={setNewComment}
-        handleAddComment={handleAddComment}
-        handleDeleteComment={handleDeleteComment}
-        setCurrentView={setCurrentView}
-        accountSettings={accountSettings}
-        setAccountSettings={setAccountSettings}
-      />
-    );
-  };
 
   const commonProps = {
     newsletters,
@@ -583,6 +695,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
             loginData={loginData}
             setLoginData={setLoginData}
             handleLogin={handleLogin}
+            isSubmitting={isLoggingIn}
             setCurrentView={handleViewChange}
           />
         }
@@ -598,6 +711,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
             signupData={signupData}
             setSignupData={setSignupData}
             handleSignup={handleSignup}
+            isSubmitting={isSigningUp}
           />
         }
       />
@@ -609,6 +723,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
               newPost={newPost}
               setNewPost={setNewPost}
               handleCreatePost={handleCreatePost}
+              isSubmitting={isCreatingPost}
               setCurrentView={handleViewChange}
               accountSettings={accountSettings}
               setAccountSettings={setAccountSettings}
@@ -685,6 +800,9 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
               setNewComment={setNewComment}
               handleAddComment={handleAddComment}
               handleDeleteComment={handleDeleteComment}
+              bookmarkingPosts={bookmarkingPosts}
+              isSubmittingComment={isSubmittingComment}
+              deletingCommentId={deletingCommentId}
               setCurrentView={handleViewChange}
               accountSettings={accountSettings}
               setAccountSettings={setAccountSettings}

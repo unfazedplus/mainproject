@@ -4,6 +4,7 @@ import type { UserProfile, AccountSettings } from '../../types/newsletter';
 import ThemeWrapper from '../ThemeWrapper';
 import { setUserProfile as saveUserProfile } from '../../utils/storage';
 import { ViewHeader } from './ViewHeader';
+import { useToast } from '../../hooks/useToast';
 
 interface LocationSearchResult {
   name: string;
@@ -24,6 +25,7 @@ interface EditProfileViewProps {
 }
 
 export function EditProfileView({ setCurrentView, userProfile, setUserProfile, accountSettings, setAccountSettings }: EditProfileViewProps) {
+  const { showToast } = useToast();
   const [editedProfile, setEditedProfile] = useState<UserProfile>(userProfile);
   const [locationSearch, setLocationSearch] = useState(userProfile.location || '');
   const [showLocationSuggestions, setShowLocationSuggestions] = useState(false);
@@ -90,7 +92,7 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
           console.log('✅ Profile saved to Supabase');
         }
       } else {
-        alert('Your session has expired. Please sign in again.');
+        showToast('Your session has expired. Please sign in again.', 'warning');
         return;
       }
 
@@ -98,10 +100,12 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
       const updatedProfile = {...editedProfile};
       setUserProfile(updatedProfile);
       await saveUserProfile(updatedProfile);
+      showToast('Profile changes saved.', 'success');
       setCurrentView('profile');
     } catch (error) {
       console.error('Error saving profile:', error);
       setFileError('Failed to save profile. Please try again.');
+      showToast('Failed to save the profile. Please try again.', 'error');
     }
   };
 

@@ -1,9 +1,11 @@
 export interface Comment {
-  id: number;
+  id: string;
+  userId: string;
   author: string;
   text: string;
   date: string;
   createdAt?: string; // ISO timestamp
+  isOwn?: boolean;
 }
 
 export interface Newsletter {
@@ -64,4 +66,3 @@ export interface AccountSettings {
 }
 
 export type ViewType = 'landing' | 'login' | 'signup' | 'home' | 'article' | 'create' | 'profile' | 'edit-profile' | 'settings' | 'feedback' | 'task-manager' | 'survey';
-

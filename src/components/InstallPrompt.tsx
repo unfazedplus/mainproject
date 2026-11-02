@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Download, X } from 'lucide-react';
 import type { BeforeInstallPromptEvent } from '../utils/pwa';
+import { useToast } from '../hooks/useToast';
 
 export function InstallPrompt() {
+  const { showToast } = useToast();
   const [showPrompt, setShowPrompt] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -61,11 +63,11 @@ export function InstallPrompt() {
         setIsInstalling(false);
       }
     } else {
-      // Fallback: Show instructions for manual installation
-      alert('To install this app:\n\n' +
-            'Chrome: Click the install icon in the address bar\n' +
-            'Safari: Share > Add to Home Screen\n' +
-            'Edge: Settings > Apps > Install this site as an app');
+      showToast(
+        'Install manually from your browser menu: Chrome/Edge → Install app; Safari → Share → Add to Home Screen.',
+        'info',
+        8000,
+      );
       setShowPrompt(false);
     }
   };

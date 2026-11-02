@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "check:supabase": "node --env-file=.env test-supabase.js",
     "sync": "node sync-watcher.js",
     "dev:sync": "concurrently \"npm run dev\" \"npm run sync\"",
     "build:sync": "npm run build && node sync-build.js"

@@ -1,10 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import ThemeWrapper from '../ThemeWrapper';
 import { supabase } from '../../utils/supabase';
 import type { AccountSettings } from '../../types/newsletter';
 import type { Task } from '../types';
-import { CheckCircle, Circle, Edit, Trash2, Plus } from 'lucide-react';
+import { CheckCircle, Circle, Edit, Loader2, Trash2, Plus } from 'lucide-react';
 import { ViewHeader } from './ViewHeader';
+import { useToast } from '../../hooks/useToast';
+import { ConfirmDialog } from '../ConfirmDialog';
+
+type PendingConfirmation =
+  | { type: 'delete'; taskId: string; taskTitle: string }
+  | { type: 'clear'; count: number }
+  | null;
 
 interface TaskManagerViewProps {
   setCurrentView: (view: string) => void;
@@ -17,14 +24,18 @@ export function TaskManagerView({
   accountSettings,
   setAccountSettings
 }: TaskManagerViewProps) {
+  const { showToast } = useToast();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskDescription, setNewTaskDescription] = useState("");
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [pendingConfirmation, setPendingConfirmation] = useState<PendingConfirmation>(null);
+  const [confirmingAction, setConfirmingAction] = useState(false);
 
-  const fetchTasks = async () => {
+  const fetchTasks = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       setLoading(false);
@@ -39,6 +50,7 @@ export function TaskManagerView({
 
     if (error) {
       console.error('Failed to fetch tasks:', error);
+      showToast('Failed to load tasks.', 'error');
       setLoading(false);
       return;
     }
@@ -52,11 +64,11 @@ export function TaskManagerView({
 
     setTasks(mapped);
     setLoading(false);
-  };
+  }, [showToast]);
 
   useEffect(() => {
     fetchTasks();
-  }, []);
+  }, [fetchTasks]);
 
   const filteredTasks = tasks.filter(task => {
     if (filter === "all") return true;
@@ -66,14 +78,15 @@ export function TaskManagerView({
   });
 
   const handleAddTask = async () => {
-    if (!newTaskTitle.trim()) return;
+    if (!newTaskTitle.trim() || saving) return;
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      alert('You must be logged in to add a task.');
+      showToast('You must be signed in to add a task.', 'warning');
       return;
     }
 
+    setSaving(true);
     const { data, error } = await supabase
       .from('tasks')
       .insert({
@@ -87,7 +100,8 @@ export function TaskManagerView({
 
     if (error) {
       console.error('Failed to add task:', error);
-      alert('Failed to add task: ' + error.message);
+      showToast(`Failed to add the task: ${error.message}`, 'error');
+      setSaving(false);
       return;
     }
 
@@ -101,11 +115,14 @@ export function TaskManagerView({
     setTasks([newTask, ...tasks]);
     setNewTaskTitle("");
     setNewTaskDescription("");
+    setSaving(false);
+    showToast('Task added.', 'success');
   };
 
   const handleUpdateTask = async () => {
-    if (!editingTask || !editingTask.title.trim()) return;
+    if (!editingTask || !editingTask.title.trim() || saving) return;
 
+    setSaving(true);
     const { error } = await supabase
       .from('tasks')
       .update({
@@ -117,7 +134,8 @@ export function TaskManagerView({
 
     if (error) {
       console.error('Failed to update task:', error);
-      alert('Failed to update task: ' + error.message);
+      showToast(`Failed to update the task: ${error.message}`, 'error');
+      setSaving(false);
       return;
     }
 
@@ -125,6 +143,8 @@ export function TaskManagerView({
       task.id === editingTask.id ? editingTask : task
     ));
     setEditingTask(null);
+    setSaving(false);
+    showToast('Task updated.', 'success');
   };
 
   const toggleTaskCompletion = async (taskId: string) => {
@@ -138,6 +158,7 @@ export function TaskManagerView({
 
     if (error) {
       console.error('Failed to update task:', error);
+      showToast('Failed to update the task status.', 'error');
       return;
     }
 
@@ -147,8 +168,6 @@ export function TaskManagerView({
   };
 
   const deleteTask = async (taskId: string) => {
-    if (!window.confirm("Are you sure you want to delete this task?")) return;
-
     const { error } = await supabase
       .from('tasks')
       .delete()
@@ -156,18 +175,18 @@ export function TaskManagerView({
 
     if (error) {
       console.error('Failed to delete task:', error);
-      alert('Failed to delete task: ' + error.message);
-      return;
+      showToast(`Failed to delete the task: ${error.message}`, 'error');
+      return false;
     }
 
     setTasks(tasks.filter(task => task.id !== taskId));
+    showToast('Task deleted.', 'success');
+    return true;
   };
 
   const handleClearCompleted = async () => {
-    if (!window.confirm("Are you sure you want to clear all completed tasks?")) return;
-
     const completedIds = tasks.filter(t => t.completed).map(t => t.id);
-    if (completedIds.length === 0) return;
+    if (completedIds.length === 0) return true;
 
     const { error } = await supabase
       .from('tasks')
@@ -176,11 +195,28 @@ export function TaskManagerView({
 
     if (error) {
       console.error('Failed to clear completed tasks:', error);
-      alert('Failed to clear completed tasks: ' + error.message);
-      return;
+      showToast(`Failed to clear completed tasks: ${error.message}`, 'error');
+      return false;
     }
 
     setTasks(tasks.filter(task => !task.completed));
+    showToast('Completed tasks cleared.', 'success');
+    return true;
+  };
+
+  const confirmPendingAction = async () => {
+    if (!pendingConfirmation || confirmingAction) return;
+
+    setConfirmingAction(true);
+    try {
+      const succeeded = pendingConfirmation.type === 'delete'
+        ? await deleteTask(pendingConfirmation.taskId)
+        : await handleClearCompleted();
+
+      if (succeeded) setPendingConfirmation(null);
+    } finally {
+      setConfirmingAction(false);
+    }
   };
 
   return (
@@ -216,7 +252,10 @@ export function TaskManagerView({
           {tasks.some(task => task.completed) && (
             <button
               className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
-              onClick={handleClearCompleted}
+              onClick={() => setPendingConfirmation({
+                type: 'clear',
+                count: tasks.filter((task) => task.completed).length,
+              })}
             >
               Clear Completed
             </button>
@@ -259,9 +298,16 @@ export function TaskManagerView({
             <div className="flex gap-3 justify-center">
               <button
                 type="submit"
-                className="btn-primary px-6"
+                disabled={saving}
+                className="btn-primary px-6 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {editingTask ? 'Update Task' : <><Plus className="w-4 h-4" /> Add Task</>}
+                {saving ? (
+                  <><Loader2 className="h-4 w-4 animate-spin" /> Saving...</>
+                ) : editingTask ? (
+                  'Update Task'
+                ) : (
+                  <><Plus className="h-4 w-4" /> Add Task</>
+                )}
               </button>
               {editingTask && (
                 <button
@@ -317,7 +363,11 @@ export function TaskManagerView({
                       <Edit className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => deleteTask(task.id)}
+                      onClick={() => setPendingConfirmation({
+                        type: 'delete',
+                        taskId: task.id,
+                        taskTitle: task.title,
+                      })}
                       className="p-2 text-ink-secondary hover:text-red-500 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -335,6 +385,20 @@ export function TaskManagerView({
           )}
         </div>
       </main>
+
+      <ConfirmDialog
+        open={pendingConfirmation !== null}
+        title={pendingConfirmation?.type === 'clear' ? 'Clear completed tasks?' : 'Delete this task?'}
+        description={pendingConfirmation?.type === 'clear'
+          ? `This will permanently remove ${pendingConfirmation.count} completed task${pendingConfirmation.count === 1 ? '' : 's'}.`
+          : `“${pendingConfirmation?.taskTitle || 'This task'}” will be permanently removed.`
+        }
+        confirmLabel={pendingConfirmation?.type === 'clear' ? 'Clear Tasks' : 'Delete Task'}
+        destructive
+        isLoading={confirmingAction}
+        onConfirm={confirmPendingAction}
+        onCancel={() => setPendingConfirmation(null)}
+      />
     </ThemeWrapper>
   );
 }

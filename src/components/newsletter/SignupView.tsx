@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Logo } from '../Logo';
 import { Footer } from '../Footer';
 import ThemeWrapper from '../ThemeWrapper';
@@ -17,12 +17,14 @@ interface SignupViewProps {
   signupData: SignupData;
   setSignupData: (data: SignupData) => void;
   handleSignup: (e: React.FormEvent) => void;
+  isSubmitting: boolean;
 }
 
 export function SignupView({
   signupData,
   setSignupData,
   handleSignup,
+  isSubmitting,
 }: SignupViewProps) {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
@@ -162,8 +164,9 @@ export function SignupView({
               </div>
             </div>
 
-            <button type="submit" className="btn-primary w-full px-4 py-3">
-              Create Account
+            <button type="submit" disabled={isSubmitting} className="btn-primary w-full px-4 py-3 disabled:cursor-not-allowed disabled:opacity-60">
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isSubmitting ? 'Creating Account...' : 'Create Account'}
             </button>
 
             <div className="text-center">

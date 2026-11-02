@@ -2,6 +2,7 @@ import {
   Bookmark,
   Eye,
   Heart,
+  Loader2,
   MessageCircle,
   Send,
   Share2,
@@ -18,11 +19,14 @@ interface ArticleViewProps {
   likedPosts: Set<string>;
   bookmarkedPosts: Set<string>;
   toggleLike: (postId: string) => void;
-  toggleBookmark: (postId: string) => void;
+  toggleBookmark: (postId: string) => Promise<void>;
   newComment: string;
   setNewComment: (comment: string) => void;
-  handleAddComment: (postId: string) => void;
-  handleDeleteComment: (postId: string, commentId: number) => void;
+  handleAddComment: (postId: string) => Promise<void>;
+  handleDeleteComment: (postId: string, commentId: string) => Promise<void>;
+  isBookmarkSaving: boolean;
+  isSubmittingComment: boolean;
+  deletingCommentId: string | null;
   setCurrentView: (view: 'login' | 'home' | 'article' | 'create') => void;
   accountSettings: AccountSettings;
   setAccountSettings: (settings: AccountSettings) => void;
@@ -38,6 +42,9 @@ export function ArticleView({
   setNewComment,
   handleAddComment,
   handleDeleteComment,
+  isBookmarkSaving,
+  isSubmittingComment,
+  deletingCommentId,
   accountSettings,
   setAccountSettings,
 }: ArticleViewProps) {
@@ -133,11 +140,16 @@ export function ArticleView({
             <button
               type="button"
               onClick={() => toggleBookmark(article.id)}
+              disabled={isBookmarkSaving}
               className={`icon-button ${bookmarkedPosts.has(article.id) ? 'border-orange-300 bg-orange-50 text-orange-600 dark:bg-orange-950/30' : ''}`}
               aria-pressed={bookmarkedPosts.has(article.id)}
               aria-label="Bookmark article"
             >
-              <Bookmark className={`h-4 w-4 ${bookmarkedPosts.has(article.id) ? 'fill-current' : ''}`} />
+              {isBookmarkSaving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Bookmark className={`h-4 w-4 ${bookmarkedPosts.has(article.id) ? 'fill-current' : ''}`} />
+              )}
             </button>
           </div>
 
@@ -162,12 +174,16 @@ export function ArticleView({
               <button
                 type="button"
                 onClick={() => handleAddComment(article.id)}
-                disabled={!newComment.trim()}
+                disabled={!newComment.trim() || isSubmittingComment}
                 className="btn-primary shrink-0 px-4 disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-tertiary disabled:text-ink-muted disabled:shadow-none"
                 aria-label="Post comment"
               >
-                <Send className="h-4 w-4" />
-                <span className="hidden sm:inline">Post</span>
+                {isSubmittingComment ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+                <span className="hidden sm:inline">{isSubmittingComment ? 'Posting...' : 'Post'}</span>
               </button>
             </div>
 
@@ -184,14 +200,19 @@ export function ArticleView({
                     </div>
                     <p className="mt-1 break-words text-sm leading-6 text-ink-secondary">{comment.text}</p>
                   </div>
-                  {comment.author === 'You' && (
+                  {comment.isOwn && (
                     <button
                       type="button"
                       onClick={() => handleDeleteComment(article.id, comment.id)}
+                      disabled={deletingCommentId !== null}
                       className="icon-button h-10 min-h-10 w-10 shrink-0 border-transparent text-ink-muted hover:text-red-500"
                       aria-label="Delete comment"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      {deletingCommentId === comment.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
                     </button>
                   )}
                 </div>

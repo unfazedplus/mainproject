@@ -4,10 +4,11 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { InstallPrompt } from './InstallPrompt';
 import { OfflineIndicator } from './OfflineIndicator';
 import { PWAStatus } from './PWAStatus';
+import { ToastProvider } from './ToastProvider';
 
 const App = () => {
   return (
-    <>
+    <ToastProvider>
       <Routes>
         <Route 
           path="/*" 
@@ -21,7 +22,7 @@ const App = () => {
       <InstallPrompt />
       <OfflineIndicator />
       <PWAStatus />
-    </>
+    </ToastProvider>
   );
 };
 

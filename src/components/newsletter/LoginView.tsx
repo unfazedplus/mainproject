@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Logo } from '../Logo';
 import { Footer } from '../Footer';
 import ThemeWrapper from '../ThemeWrapper';
-import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { setRememberMe } from '../../utils/supabase';
+import { useToast } from '../../hooks/useToast';
 
 interface LoginData {
   email: string;
@@ -15,6 +16,7 @@ interface LoginViewProps {
   loginData: LoginData;
   setLoginData: (data: LoginData) => void;
   handleLogin: (e: React.FormEvent) => void;
+  isSubmitting: boolean;
   setCurrentView: (view: string) => void;
 }
 
@@ -22,8 +24,10 @@ export function LoginView({
   loginData,
   setLoginData,
   handleLogin,
+  isSubmitting,
 }: LoginViewProps) {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMeChecked] = useState(true);
   
@@ -110,7 +114,7 @@ export function LoginView({
                   type="button"
                   onClick={async () => {
                     if (!loginData.email) {
-                      alert('Please enter your email address first, then tap Forgot password.');
+                      showToast('Enter your email address first, then select Forgot password.', 'warning');
                       return;
                     }
                     const { supabase } = await import('../../utils/supabase');
@@ -118,9 +122,9 @@ export function LoginView({
                       redirectTo: window.location.origin + '/reset-password',
                     });
                     if (error) {
-                      alert('Failed to send reset email: ' + error.message);
+                      showToast(`Failed to send the reset email: ${error.message}`, 'error');
                     } else {
-                      alert('Password reset email sent! Check your inbox.');
+                      showToast('Password reset email sent. Check your inbox.', 'success');
                     }
                   }}
                   className="text-sm text-orange-500 hover:text-orange-600 transition-colors duration-200"
@@ -132,9 +136,11 @@ export function LoginView({
               {/* Submit button */}
               <button 
                 type="submit" 
-                className="btn-primary w-full px-4 py-3"
+                disabled={isSubmitting}
+                className="btn-primary w-full px-4 py-3 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Sign In
+                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {isSubmitting ? 'Signing In...' : 'Sign In'}
               </button>
 
               {/* Sign up option */}

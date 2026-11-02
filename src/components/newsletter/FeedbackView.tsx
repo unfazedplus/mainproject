@@ -4,6 +4,7 @@ import ThemeWrapper from '../ThemeWrapper';
 import { supabase } from '../../utils/supabase';
 import type { AccountSettings } from '../../types/newsletter';
 import { ViewHeader } from './ViewHeader';
+import { useToast } from '../../hooks/useToast';
 
 interface FeedbackData {
   name: string;
@@ -24,6 +25,7 @@ export function FeedbackView({
   accountSettings,
   setAccountSettings
 }: FeedbackViewProps) {
+  const { showToast } = useToast();
   const [formData, setFormData] = useState<FeedbackData>({
     name: '',
     email: '',
@@ -39,7 +41,7 @@ export function FeedbackView({
     e.preventDefault();
 
     if (formData.rating === 0) {
-      alert('Please select a rating');
+      showToast('Please select a rating before submitting.', 'warning');
       return;
     }
 
@@ -62,10 +64,11 @@ export function FeedbackView({
 
     if (error) {
       console.error('Failed to submit feedback:', error);
-      alert('Failed to submit feedback. Please try again.');
+      showToast('Failed to submit feedback. Please try again.', 'error');
       return;
     }
 
+    showToast('Thank you. Your feedback was submitted.', 'success');
     setSubmitted(true);
 
     setTimeout(() => {

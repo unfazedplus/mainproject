@@ -1,4 +1,4 @@
-import { Upload, X } from "lucide-react";
+import { Loader2, Upload, X } from "lucide-react";
 import type { NewPostData, AccountSettings } from "../../types/newsletter";
 import { ImageUpload } from "./ImageUpload";
 import ThemeWrapper from "../ThemeWrapper";
@@ -8,6 +8,7 @@ interface CreatePostViewProps {
   newPost: NewPostData;
   setNewPost: (post: NewPostData) => void;
   handleCreatePost: (e: React.FormEvent) => void;
+  isSubmitting: boolean;
   setCurrentView: (view: "login" | "home" | "article" | "create") => void;
   accountSettings: AccountSettings;
   setAccountSettings: (settings: AccountSettings) => void;
@@ -17,6 +18,7 @@ export function CreatePostView({
   newPost,
   setNewPost,
   handleCreatePost,
+  isSubmitting,
   setCurrentView,
   accountSettings,
   setAccountSettings
@@ -119,10 +121,11 @@ export function CreatePostView({
               </button>
               <button 
                 type="submit" 
-                className="btn-primary flex-1 px-6 py-3"
+                disabled={isSubmitting}
+                className="btn-primary flex-1 px-6 py-3 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <Upload className="w-4 h-4" />
-                Publish Post
+                {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                {isSubmitting ? 'Publishing...' : 'Publish Post'}
               </button>
             </div>
           </form>
