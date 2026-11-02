@@ -1,4 +1,18 @@
 import localforage from "localforage";
+import type { AccountSettings, Newsletter, UserProfile } from "../types/newsletter";
+
+interface LoginData {
+  email: string;
+  password: string;
+}
+
+interface SignupData {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  department: string;
+}
 
 // Define storage keys
 const STORAGE_KEYS = {
@@ -81,61 +95,73 @@ export async function getStorageItem<T>(key: string, defaultValue: T): Promise<T
 }
 
 // Helper functions for specific keys
-export async function setNewsletters(newsletters: any) {
+export async function setNewsletters(newsletters: Newsletter[]) {
   return setStorageItem(STORAGE_KEYS.newsletters, newsletters);
 }
 
-export async function getNewsletters(defaultValue: any) {
+export async function getNewsletters(defaultValue: Newsletter[]) {
   return getStorageItem(STORAGE_KEYS.newsletters, defaultValue);
 }
 
-export async function setLikedPosts(likedPosts: Set<number>) {
+export async function setLikedPosts(likedPosts: Set<string>) {
   return setStorageItem(STORAGE_KEYS.likedPosts, [...likedPosts]);
 }
 
-export async function getLikedPosts(defaultValue: Set<number>) {
-  const array = await getStorageItem<number[]>(STORAGE_KEYS.likedPosts, [...defaultValue]);
+export async function getLikedPosts(defaultValue: Set<string>) {
+  const array = await getStorageItem<string[]>(STORAGE_KEYS.likedPosts, [...defaultValue]);
   return new Set(array);
 }
 
-export async function setBookmarkedPosts(bookmarkedPosts: Set<number>) {
+export async function setBookmarkedPosts(bookmarkedPosts: Set<string>) {
   return setStorageItem(STORAGE_KEYS.bookmarkedPosts, [...bookmarkedPosts]);
 }
 
-export async function getBookmarkedPosts(defaultValue: Set<number>) {
-  const array = await getStorageItem<number[]>(STORAGE_KEYS.bookmarkedPosts, [...defaultValue]);
+export async function getBookmarkedPosts(defaultValue: Set<string>) {
+  const array = await getStorageItem<string[]>(STORAGE_KEYS.bookmarkedPosts, [...defaultValue]);
   return new Set(array);
 }
 
-export async function setLoginData(loginData: any) {
+export async function setLoginData(loginData: LoginData) {
   return setStorageItem(STORAGE_KEYS.loginData, loginData);
 }
 
-export async function getLoginData(defaultValue: any) {
+export async function getLoginData(defaultValue: LoginData) {
   return getStorageItem(STORAGE_KEYS.loginData, defaultValue);
 }
 
-export async function setSignupData(signupData: any) {
+export async function setSignupData(signupData: SignupData) {
   return setStorageItem(STORAGE_KEYS.signupData, signupData);
 }
 
-export async function getSignupData(defaultValue: any) {
+export async function getSignupData(defaultValue: SignupData) {
   return getStorageItem(STORAGE_KEYS.signupData, defaultValue);
 }
 
-export async function setUserProfile(userProfile: any) {
-  const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-  const userEmail = currentUser.email || 'default';
-  return setStorageItem(`${STORAGE_KEYS.userProfile}_${userEmail}`, userProfile);
+export async function setUserProfile(userProfile: UserProfile) {
+  let userId = 'default';
+  try {
+    const { supabase } = await import('./supabase');
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user?.id) userId = user.id;
+  } catch (error) {
+    console.warn('Could not get user for profile storage, using default:', error);
+  }
+  return setStorageItem(`${STORAGE_KEYS.userProfile}_${userId}`, userProfile);
 }
 
-export async function getUserProfile(defaultValue: any) {
-  const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-  const userEmail = currentUser.email || 'default';
-  return getStorageItem(`${STORAGE_KEYS.userProfile}_${userEmail}`, defaultValue);
+export async function getUserProfile(defaultValue: UserProfile) {
+  let userId = 'default';
+  try {
+    const { supabase } = await import('./supabase');
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user?.id) userId = user.id;
+  } catch (error) {
+    console.warn('Could not get user for profile storage, using default:', error);
+  }
+  return getStorageItem(`${STORAGE_KEYS.userProfile}_${userId}`, defaultValue);
 }
 
-export async function setAccountSettings(accountSettings: any) {
+export async function setAccountSettings(accountSettings: AccountSettings) {
   let userId = 'default';
   try {
     const { supabase } = await import('./supabase');
@@ -147,7 +173,7 @@ export async function setAccountSettings(accountSettings: any) {
   return setStorageItem(`${STORAGE_KEYS.accountSettings}_${userId}`, accountSettings);
 }
 
-export async function getAccountSettings(defaultValue: any) {
+export async function getAccountSettings(defaultValue: AccountSettings) {
   let userId = 'default';
   try {
     const { supabase } = await import('./supabase');

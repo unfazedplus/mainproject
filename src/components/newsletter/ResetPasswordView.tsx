@@ -55,10 +55,10 @@ export function ResetPasswordView() {
   if (success) {
     return (
       <ThemeWrapper>
-        <div className="min-h-screen bg-surface flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-6xl mb-4">✅</div>
-            <h2 className="text-2xl font-bold text-ink mb-2">Password Updated!</h2>
+        <div className="auth-background flex min-h-screen items-center justify-center px-4">
+          <div className="app-card max-w-md p-4 text-center sm:p-8">
+            <div className="mb-3 text-5xl sm:mb-4 sm:text-6xl">✅</div>
+            <h2 className="mb-2 text-xl font-bold text-ink sm:text-2xl">Password Updated!</h2>
             <p className="text-ink-secondary">Redirecting you to login...</p>
           </div>
         </div>
@@ -67,15 +67,15 @@ export function ResetPasswordView() {
   }
   return (
     <ThemeWrapper>
-      <div className="min-h-screen bg-surface flex flex-col items-center justify-center px-4">
+      <div className="auth-background flex min-h-screen flex-col items-center justify-center px-3 py-7 sm:px-4 sm:py-12">
         <div className="w-full max-w-md">
-          <div className="bg-surface/95 backdrop-blur-xl rounded-2xl shadow-custom border border-line p-5 sm:p-8">
+          <div className="app-card p-4 sm:p-8">
             <div className="text-center mb-5 sm:mb-8">
               <div className="mb-4 flex justify-center">
-                <Logo width={100} height={29} />
+                <Logo width={88} height={26} />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-2">Set New Password</h1>
-              <p className="text-ink-secondary">Choose a new password for your account</p>
+              <h1 className="mb-2 text-xl font-bold text-ink sm:text-3xl">Set New Password</h1>
+              <p className="text-sm text-ink-secondary sm:text-base">Choose a new password for your account</p>
             </div>
 
             {!sessionReady && (
@@ -94,7 +94,7 @@ export function ResetPasswordView() {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-4 py-3 pr-12 bg-surface-secondary border border-line rounded-xl text-ink placeholder-text-ink-muted focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                    className="app-input px-4 py-3 pr-12"
                     placeholder="Enter new password"
                     required
                   />
@@ -116,7 +116,7 @@ export function ResetPasswordView() {
                   type={showPassword ? 'text' : 'password'}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-4 py-3 bg-surface-secondary border border-line rounded-xl text-ink placeholder-text-ink-muted focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                  className="app-input px-4 py-3"
                   placeholder="Confirm new password"
                   required
                 />
@@ -129,7 +129,7 @@ export function ResetPasswordView() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full gradient-orange-purple hover:opacity-90 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-custom hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn-primary w-full px-4 py-3 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting ? 'Updating...' : 'Update Password'}
               </button>

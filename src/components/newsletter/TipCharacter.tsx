@@ -42,12 +42,12 @@ export function TipCharacter() {
   return (
     <>
       <div 
-        className="fixed bottom-6 right-6 z-40 cursor-pointer group"
+        className="group fixed bottom-20 right-4 z-40 cursor-pointer sm:bottom-6 sm:right-6"
         onClick={generateTip}
       >
         <div className={`relative ${isAnimating ? 'animate-bounce' : 'animate-bounce-gentle'}`}>
-          <div className="w-14 h-14 gradient-orange-purple rounded-full flex items-center justify-center shadow-custom hover:shadow-lg transform hover:scale-110 transition-all duration-200">
-            <Lightbulb className="w-6 h-6 text-white" />
+          <div className="gradient-orange-purple flex h-11 w-11 items-center justify-center rounded-full shadow-custom transition-shadow duration-200 hover:shadow-lg sm:h-14 sm:w-14">
+            <Lightbulb className="h-5 w-5 text-white sm:h-6 sm:w-6" />
           </div>
           <div className="absolute -top-12 -left-8 bg-surface text-ink px-3 py-2 rounded-lg shadow-custom text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap border border-line">
             Click me for tips!
@@ -62,11 +62,11 @@ export function TipCharacter() {
           onClick={closeTip}
         >
           <div 
-            className="bg-surface rounded-xl shadow-custom max-w-md w-full animate-slide-up border border-line"
+            className="w-full max-w-md animate-slide-up rounded-xl border border-line bg-surface shadow-custom"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-6 border-b border-line">
-              <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
+            <div className="flex items-center justify-between border-b border-line p-4 sm:p-6">
+              <h3 className="flex items-center gap-2 text-base font-semibold text-ink sm:text-lg">
                 <Lightbulb className="w-5 h-5 text-orange-500" />
                 Tip of the Week
               </h3>
@@ -78,13 +78,13 @@ export function TipCharacter() {
               </button>
             </div>
             
-            <div className="p-6">
-              <p className="text-ink-secondary leading-relaxed">
+            <div className="p-4 sm:p-6">
+              <p className="text-sm leading-relaxed text-ink-secondary sm:text-base">
                 {currentTip}
               </p>
             </div>
             
-            <div className="p-6 pt-0">
+            <div className="p-4 pt-0 sm:p-6 sm:pt-0">
               <button 
                 className="w-full gradient-orange-purple hover:opacity-90 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-custom flex items-center justify-center"
                 onClick={generateTip}

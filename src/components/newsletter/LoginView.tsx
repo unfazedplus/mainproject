@@ -29,37 +29,31 @@ export function LoginView({
   
   return (
     <ThemeWrapper>
-      <div className="min-h-screen bg-surface flex flex-col">
-        <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-orange-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-bounce-gentle"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-bounce-gentle" style={{animationDelay: '2s'}}></div>
-          <div className="absolute top-40 left-40 w-80 h-80 bg-orange-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-bounce-gentle" style={{animationDelay: '4s'}}></div>
-        </div>
+      <div className="auth-background flex min-h-screen flex-col">
+        <div className="relative flex flex-1 items-center justify-center px-3 py-7 sm:px-6 sm:py-12">
         
         {/* Back button */}
         <button 
           onClick={() => navigate('/landing')} 
-          className="absolute top-6 left-6 z-10 p-2 sm:p-2.5 rounded-xl bg-surface-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 text-ink-secondary hover:text-orange-500 transition-all duration-200 shadow-custom" aria-label="Back"
+          className="icon-button absolute left-4 top-4 z-10 sm:left-6 sm:top-6" aria-label="Back"
         >
          <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
         
         {/* Login card */}
         <div className="relative z-10 w-full max-w-md">
-          <div className="bg-surface/95 backdrop-blur-xl rounded-2xl shadow-custom border border-line p-5 sm:p-8 animate-fade-in">
+          <div className="app-card p-4 sm:p-8">
             {/* Header */}
             <div className="text-center mb-5 sm:mb-8">
               <div className="mb-4 sm:mb-6 flex justify-center">
-                <Logo width={100} height={29} />
+                <Logo width={88} height={26} />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-2">Welcome Back</h1>
-              <p className="text-ink-secondary">Sign in to access your newsletter</p>
+              <h1 className="mb-2 text-xl font-bold text-ink sm:text-3xl">Welcome Back</h1>
+              <p className="text-sm text-ink-secondary sm:text-base">Sign in to access your newsletter</p>
             </div>
              
           {/* Login form */}
-          <form onSubmit={(e) => { setRememberMe(rememberMe); handleLogin(e); }} className="space-y-6">
+          <form onSubmit={(e) => { setRememberMe(rememberMe); handleLogin(e); }} className="space-y-4 sm:space-y-6">
               {/* Email field */}
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-ink mb-2">
@@ -70,7 +64,7 @@ export function LoginView({
                   type="email"
                   value={loginData.email}
                   onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                  className="w-full px-4 py-3 bg-surface-secondary border border-line rounded-xl text-ink placeholder-text-ink-muted focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                  className="app-input px-4 py-3"
                   placeholder="your.email@company.com"
                   required
                 />
@@ -87,7 +81,7 @@ export function LoginView({
                     type={showPassword ? "text" : "password"}
                     value={loginData.password}
                     onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                    className="w-full px-4 py-3 pr-12 bg-surface-secondary border border-line rounded-xl text-ink placeholder-text-ink-muted focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                    className="app-input px-4 py-3 pr-12"
                     placeholder="Enter your password"
                     required
                   />
@@ -138,7 +132,7 @@ export function LoginView({
               {/* Submit button */}
               <button 
                 type="submit" 
-                className="w-full gradient-orange-purple hover:opacity-90 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-custom hover:shadow-lg"
+                className="btn-primary w-full px-4 py-3"
               >
                 Sign In
               </button>

@@ -1,10 +1,19 @@
 import { useState } from 'react';
 import { User, Mail, MapPin, Calendar, Camera, Save, X, Search } from 'lucide-react';
 import type { UserProfile, AccountSettings } from '../../types/newsletter';
-import { ThemeToggle } from '../ThemeToggle';
-import { Logo } from '../Logo';
 import ThemeWrapper from '../ThemeWrapper';
 import { setUserProfile as saveUserProfile } from '../../utils/storage';
+import { ViewHeader } from './ViewHeader';
+
+interface LocationSearchResult {
+  name: string;
+  admin1?: string;
+  country?: string;
+}
+
+interface LocationSearchResponse {
+  results?: LocationSearchResult[];
+}
 
 interface EditProfileViewProps {
   setCurrentView: (view: 'login' | 'home' | 'article' | 'create' | 'profile' | 'edit-profile' | 'settings') => void;
@@ -34,9 +43,9 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
       const response = await fetch(
         `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=en&format=json`
       );
-      const data = await response.json();
+      const data = await response.json() as LocationSearchResponse;
       
-      const suggestions = data.results?.map((item: any) => 
+      const suggestions = data.results?.map((item) =>
         `${item.name}, ${item.admin1 || ''} ${item.country || ''}`.trim().replace(/,\s*,/g, ',')
       ) || [];
       setLocationSuggestions(suggestions);
@@ -48,11 +57,11 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
     }
   };
 
-  const handleSave = async (e: React.MouseEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const { supabase } = await import('../../utils/supabase');
-      const { fallbackAuth } = await import('../../utils/fallback-auth');
+      const { profileCache } = await import('../../utils/profileCache');
       
       // Try Supabase first
       const { data: { user } } = await supabase.auth.getUser();
@@ -75,17 +84,14 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
           console.log('Falling back to localStorage...');
           
           // Fall back to localStorage with Supabase user ID
-          const profiles = JSON.parse(localStorage.getItem('userProfiles') || '{}');
-          profiles[user.id] = editedProfile;
-          localStorage.setItem('userProfiles', JSON.stringify(profiles));
+          profileCache.updateProfile(user.id, editedProfile);
           console.log('✅ Profile saved to localStorage (fallback) with user ID:', user.id);
         } else {
           console.log('✅ Profile saved to Supabase');
         }
       } else {
-        // Use fallback system
-        fallbackAuth.updateProfile(editedProfile);
-        console.log('✅ Profile saved to localStorage');
+        alert('Your session has expired. Please sign in again.');
+        return;
       }
 
       // Update local state
@@ -194,115 +200,91 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
 
   return (
     <ThemeWrapper>
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line shadow-custom">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <button onClick={() => setCurrentView('profile')} className="flex items-center">
-                <Logo className="w-14 h-14" />
-              </button>
-              <div className="w-px h-4 sm:h-6 bg-gray-300 dark:bg-gray-600"></div>
-              <span className="text-xs sm:text-sm md:text-lg font-semibold text-ink truncate">Edit Profile</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <ThemeToggle 
-                accountSettings={accountSettings} 
-                setAccountSettings={setAccountSettings}
-              />
-              <button 
-                onClick={() => setCurrentView('profile')} 
-                className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg sm:rounded-xl text-xs sm:text-sm transition-colors shadow-custom"
-              >
-                <X className="w-3 h-3 sm:w-4 sm:h-4" />
-                <span className="hidden xs:inline">Cancel</span>
-              </button>
-              <button 
-                type="button" 
-                onClick={handleSave} 
-                className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg sm:rounded-xl text-xs sm:text-sm transition-colors shadow-custom"
-              >
-                <Save className="w-3 h-3 sm:w-4 sm:h-4" />
-                <span className="hidden xs:inline">Save</span><span className="hidden sm:inline"> Changes</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <ViewHeader
+        title="Edit Profile"
+        onBack={() => setCurrentView('profile')}
+        backLabel="Profile"
+        accountSettings={accountSettings}
+        setAccountSettings={setAccountSettings}
+      />
 
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-surface border border-line rounded-xl p-8 shadow-custom">
-          {/* Profile Picture Section */}
-          <div className="text-center mb-8">
+      <main className="app-container-narrow app-page">
+        <div className="mb-5 sm:mb-7">
+          <h1 className="page-title">Update your profile</h1>
+          <p className="page-description">Keep your contact details and team information current.</p>
+        </div>
+
+        <form onSubmit={handleSave} className="app-card p-4 sm:p-8">
+          <div className="border-b border-line pb-5 text-center sm:pb-7">
             <div className="relative inline-block">
               {editedProfile.profilePicture ? (
                 <img 
                   src={editedProfile.profilePicture} 
                   alt="Profile" 
-                  className="w-32 h-32 rounded-full object-cover border-4 border-orange-200"
+                  className="h-24 w-24 rounded-full border-4 border-orange-100 object-cover sm:h-32 sm:w-32"
                 />
               ) : (
-                <div className="w-32 h-32 gradient-orange-purple rounded-full flex items-center justify-center">
-                  <User className="w-16 h-16 text-white" />
+                <div className="gradient-orange-purple flex h-24 w-24 items-center justify-center rounded-full sm:h-32 sm:w-32">
+                  <User className="h-12 w-12 text-white sm:h-16 sm:w-16" />
                 </div>
               )}
-              <label className="absolute bottom-0 right-0 w-10 h-10 bg-orange-500 hover:bg-orange-600 rounded-full flex items-center justify-center cursor-pointer transition-colors shadow-custom">
-                <Camera className="w-5 h-5 text-white" />
+              <label className={`absolute bottom-0 right-0 flex h-11 w-11 items-center justify-center rounded-full border-4 border-surface bg-orange-500 text-white shadow-custom transition-colors ${uploading ? 'cursor-wait opacity-70' : 'cursor-pointer hover:bg-orange-600'}`}>
+                <Camera className="h-5 w-5" />
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/gif,image/webp"
                   onChange={handleProfilePictureChange}
+                  disabled={uploading}
                   className="hidden"
                   title="Select an image (any size)"
                 />
               </label>
             </div>
-            <p className="text-sm text-ink-muted mt-3">
-              Click the camera icon to upload a new picture
+            <p className="mt-3 text-sm text-ink-muted">
+              {uploading ? 'Uploading profile picture...' : 'Click the camera icon to upload a new picture'}
             </p>
             {fileError && (
-              <p className="text-red-500 text-sm mt-2">{fileError}</p>
+              <p className="mt-2 text-sm text-red-600" role="alert">{fileError}</p>
             )}
           </div>
 
-          {/* Edit Form */}
-          <div className="space-y-6">
+          <div className="mt-5 space-y-5 sm:mt-7 sm:space-y-6">
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-ink mb-2">
-                <User className="w-4 h-4 text-orange-500" />
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-ink">
+                <User className="h-4 w-4 text-orange-600" />
                 Full Name
               </label>
               <input
                 type="text"
                 value={editedProfile.name}
                 onChange={(e) => setEditedProfile({...editedProfile, name: e.target.value})}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                className="app-input px-4 py-3"
                 placeholder="Enter your full name"
               />
             </div>
 
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-ink mb-2">
-                <Mail className="w-4 h-4 text-teal-500" />
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-ink">
+                <Mail className="h-4 w-4 text-orange-600" />
                 Email Address
               </label>
               <input
                 type="email"
                 value={editedProfile.email}
                 onChange={(e) => setEditedProfile({...editedProfile, email: e.target.value})}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
+                className="app-input px-4 py-3"
                 placeholder="your.email@company.com"
               />
             </div>
 
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-ink mb-2">
-                <MapPin className="w-4 h-4 text-orange-500" />
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-ink">
+                <MapPin className="h-4 w-4 text-orange-600" />
                 Location
               </label>
               <div className="relative">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-ink-muted" />
+                  <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                   <input
                     type="text"
                     value={locationSearch}
@@ -314,28 +296,29 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
                       searchLocations(value);
                     }}
                     onFocus={() => setShowLocationSuggestions(true)}
-                    className="w-full pl-10 pr-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                    className="app-input py-3 pl-10 pr-4"
                     placeholder="Search for your location"
                   />
                 </div>
                 {isSearchingLocation && (
-                  <div className="absolute top-full left-0 right-0 bg-surface border border-line rounded-xl mt-1 p-3 text-sm text-ink-muted shadow-custom">
+                  <div className="absolute left-0 right-0 top-full z-20 mt-1 rounded-xl border border-line bg-surface p-3 text-sm text-ink-muted shadow-custom">
                     Searching...
                   </div>
                 )}
                 {showLocationSuggestions && locationSuggestions.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 bg-surface border border-line rounded-xl mt-1 shadow-custom z-10">
+                  <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-xl border border-line bg-surface py-1 shadow-custom">
                     {locationSuggestions.map((location, index) => (
                       <button
+                        type="button"
                         key={index}
-                        className="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-surface-secondary transition-colors first:rounded-t-xl last:rounded-b-xl"
+                        className="flex min-h-11 w-full items-center gap-2 px-4 py-3 text-left transition-colors hover:bg-surface-secondary"
                         onClick={() => {
                           setEditedProfile({...editedProfile, location});
                           setLocationSearch(location);
                           setShowLocationSuggestions(false);
                         }}
                       >
-                        <MapPin className="w-4 h-4 text-ink-muted" />
+                        <MapPin className="h-4 w-4 shrink-0 text-ink-muted" />
                         <span className="text-ink">{location}</span>
                       </button>
                     ))}
@@ -345,14 +328,14 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
             </div>
 
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-ink mb-2">
-                <Calendar className="w-4 h-4 text-teal-500" />
+              <label className="mb-2 flex items-center gap-2 text-sm font-medium text-ink">
+                <Calendar className="h-4 w-4 text-orange-600" />
                 Department
               </label>
               <select
                 value={editedProfile.department}
                 onChange={(e) => setEditedProfile({...editedProfile, department: e.target.value})}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
+                className="app-input px-4 py-3"
               >
                 <option value="Product Team">Product Team</option>
                 <option value="Engineering">Engineering</option>
@@ -365,8 +348,19 @@ export function EditProfileView({ setCurrentView, userProfile, setUserProfile, a
               </select>
             </div>
           </div>
-        </div>
-      </div>
+
+          <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => setCurrentView('profile')} className="btn-secondary px-5">
+              <X className="h-4 w-4" />
+              Cancel
+            </button>
+            <button type="submit" className="btn-primary px-5">
+              <Save className="h-4 w-4" />
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </main>
     </ThemeWrapper>
   );
 }

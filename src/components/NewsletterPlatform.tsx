@@ -19,8 +19,6 @@ import { FeedbackView } from "./newsletter/FeedbackView";
 import { TaskManagerView } from "./newsletter/TaskManagerView";
 import { SurveyView } from "./newsletter/SurveyView"
 import { ResetPasswordView } from "./newsletter/ResetPasswordView";
-import { InstallPrompt } from "./InstallPrompt";
-import { OfflineIndicator } from "./OfflineIndicator";
 import "../styles/tailwindcss.css";
 import "../styles/pwa.css";
 
@@ -33,103 +31,20 @@ import type {
 } from "../types/newsletter";
 import { Users, Eye, MessageCircle, TrendingUp } from "lucide-react";
 
-// Initial data with proper timestamps
-const now = new Date();
-const twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString();
-const fiveHoursAgo = new Date(now.getTime() - 5 * 60 * 60 * 1000).toISOString();
-const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
-
-const initialNewsletters: Newsletter[] = [
-  {
-    id: "1",
-    title: "Q1 Product Roadmap: What's Coming Next",
-    author: "Sarah Chen",
-    role: "Product Manager",
-    date: formatNewsletterDate(twoHoursAgo),
-    createdAt: twoHoursAgo,
-    category: "Product Updates",
-    excerpt:
-      "Exciting new features planned for our marketplace platform, including AI-powered recommendations and enhanced vendor tools...",
-    likes: 24,
-    comments: 8,
-    views: 156,
-    tags: ["roadmap", "AI", "features"],
-    image: "/api/placeholder/400/200",
-    commentsList: [
-      {
-        id: 1,
-        author: "John Doe",
-        text: "Great roadmap! Looking forward to the AI features.",
-        date: formatNewsletterDate(new Date(now.getTime() - 1 * 60 * 60 * 1000)),
-        createdAt: new Date(now.getTime() - 1 * 60 * 60 * 1000).toISOString(),
-      },
-      {
-        id: 2,
-        author: "Jane Smith",
-        text: "When will the vendor tools be available?",
-        date: formatNewsletterDate(new Date(now.getTime() - 30 * 60 * 1000)),
-        createdAt: new Date(now.getTime() - 30 * 60 * 1000).toISOString(),
-      },
-    ],
-  },
-  {
-    id: "2",
-    title: "Team Spotlight: Engineering Excellence Awards",
-    author: "Mike Johnson",
-    role: "Engineering Lead",
-    date: formatNewsletterDate(fiveHoursAgo),
-    createdAt: fiveHoursAgo,
-    category: "Team News",
-    excerpt:
-      "Celebrating our incredible engineers who shipped the new search algorithm and improved platform performance by 40%...",
-    likes: 31,
-    comments: 12,
-    views: 203,
-    tags: ["awards", "engineering", "performance"],
-    image: "/api/placeholder/400/200",
-    commentsList: [
-      {
-        id: 1,
-        author: "Alex Chen",
-        text: "Congrats to the team!",
-        date: formatNewsletterDate(new Date(now.getTime() - 4 * 60 * 60 * 1000)),
-        createdAt: new Date(now.getTime() - 4 * 60 * 60 * 1000).toISOString(),
-      },
-      {
-        id: 2,
-        author: "Maria Garcia",
-        text: "The new search is amazing!",
-        date: formatNewsletterDate(new Date(now.getTime() - 2 * 60 * 60 * 1000)),
-        createdAt: new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString(),
-      },
-    ],
-  },
-  {
-    id: "3",
-    title: "Customer Success Stories: Impact Beyond Numbers",
-    author: "Emma Rodriguez",
-    role: "Customer Success",
-    date: formatNewsletterDate(oneDayAgo),
-    createdAt: oneDayAgo,
-    category: "Customer Stories",
-    excerpt:
-      "How Good helped small businesses increase their revenue by 300% - real stories from our verified vendors...",
-    likes: 18,
-    comments: 6,
-    views: 89,
-    tags: ["customers", "success", "impact"],
-    image: "/api/placeholder/400/200",
-    commentsList: [
-      {
-        id: 1,
-        author: "Sam Wilson",
-        text: "These stories are inspiring!",
-        date: formatNewsletterDate(new Date(now.getTime() - 20 * 60 * 60 * 1000)),
-        createdAt: new Date(now.getTime() - 20 * 60 * 60 * 1000).toISOString(),
-      },
-    ],
-  },
-];
+interface ArticleViewWrapperProps {
+  newsletters: Newsletter[];
+  likedPosts: Set<string>;
+  bookmarkedPosts: Set<string>;
+  toggleLike: (postId: string) => void;
+  toggleBookmark: (postId: string) => void;
+  newComment: string;
+  setNewComment: (comment: string) => void;
+  handleAddComment: (postId: string) => void;
+  handleDeleteComment: (postId: string, commentId: number) => void;
+  setCurrentView: (view: string) => void;
+  accountSettings: AccountSettings;
+  setAccountSettings: (settings: AccountSettings) => void;
+}
 
 export default function NewsletterPlatform() {
   const navigate = useNavigate();
@@ -209,7 +124,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       return new Set();
     }
 
-    return new Set((data || []).map((row: any) => row.post_id));
+    return new Set((data || []).map((row: { post_id: string }) => row.post_id));
   };
 
   // Load data from storage on mount
@@ -349,14 +264,11 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await auth.logout();
+    document.documentElement.classList.remove("dark");
+    document.documentElement.classList.add("light");
     setLikedPosts(new Set());
     setBookmarkedPosts(new Set());
-    setAccountSettings({
-      theme: "light",
-      notifications: { email: true, push: true, newsletter: true },
-      privacy: { profileVisible: true, showActivity: true },
-    });
     setUserProfile({
       name: "",
       email: "",
@@ -384,11 +296,10 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     const result = await auth.login(loginData);
     
     if (result.success && result.user) {
-      const profileData = (result as any).profileData;
+      const profileData = result.profileData;
       
-      // Always check localStorage for profile data
-      const { fallbackAuth } = await import('../utils/fallback-auth');
-      const fallbackProfile = fallbackAuth.getProfile(result.user.id);
+      const { profileCache } = await import('../utils/profileCache');
+      const fallbackProfile = profileCache.getProfile(result.user.id);
       
       if (fallbackProfile) {
         console.log('✅ Using profile from localStorage');
@@ -604,10 +515,14 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     setCurrentView,
     accountSettings,
     setAccountSettings,
-  }: any) => {
+  }: ArticleViewWrapperProps) => {
     const { id } = useParams<{ id: string }>();
     const article =
       newsletters.find((n: Newsletter) => n.id === id) || newsletters[0];
+
+    if (!article) {
+      return <div className="min-h-screen flex items-center justify-center">Article not found.</div>;
+    }
 
     return (
       <ArticleView
@@ -642,10 +557,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
   };
 
   return (
-    <>
-      <InstallPrompt />
-      <OfflineIndicator />
-      <Routes>
+    <Routes>
       <Route
         path="/"
         element={
@@ -724,76 +636,87 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       <Route
         path="/edit-profile"
         element={
-          <EditProfileView
-            setCurrentView={handleViewChange}
-            userProfile={userProfile}
-            setUserProfile={setUserProfile}
-            accountSettings={accountSettings}
-            setAccountSettings={setAccountSettings}
-          />
+          <ProtectedRoute>
+            <EditProfileView
+              setCurrentView={handleViewChange}
+              userProfile={userProfile}
+              setUserProfile={setUserProfile}
+              accountSettings={accountSettings}
+              setAccountSettings={setAccountSettings}
+            />
+          </ProtectedRoute>
         }
       />
       <Route
         path="/settings"
         element={
-          <AccountSettingsView
-            setCurrentView={handleViewChange}
-            accountSettings={accountSettings}
-            setAccountSettings={setAccountSettings}
-          />
+          <ProtectedRoute>
+            <AccountSettingsView
+              setCurrentView={handleViewChange}
+              accountSettings={accountSettings}
+              setAccountSettings={setAccountSettings}
+            />
+          </ProtectedRoute>
         }
       />
       <Route
         path="/feedback"
         element={
-          <FeedbackView
-            setCurrentView={handleViewChange}
-            accountSettings={accountSettings}
-            setAccountSettings={setAccountSettings}
-          />
+          <ProtectedRoute>
+            <FeedbackView
+              setCurrentView={handleViewChange}
+              accountSettings={accountSettings}
+              setAccountSettings={setAccountSettings}
+            />
+          </ProtectedRoute>
         }
       />
       <Route
         path="/article/:id"
         element={
-          <ArticleViewWrapper
-            newsletters={newsletters}
-            likedPosts={likedPosts}
-            bookmarkedPosts={bookmarkedPosts}
-            toggleLike={toggleLike}
-            toggleBookmark={toggleBookmark}
-            newComment={newComment}
-            setNewComment={setNewComment}
-            handleAddComment={handleAddComment}
-            handleDeleteComment={handleDeleteComment}
-            setCurrentView={handleViewChange}
-            accountSettings={accountSettings}
-            setAccountSettings={setAccountSettings}
-          />
+          <ProtectedRoute>
+            <ArticleViewWrapper
+              newsletters={newsletters}
+              likedPosts={likedPosts}
+              bookmarkedPosts={bookmarkedPosts}
+              toggleLike={toggleLike}
+              toggleBookmark={toggleBookmark}
+              newComment={newComment}
+              setNewComment={setNewComment}
+              handleAddComment={handleAddComment}
+              handleDeleteComment={handleDeleteComment}
+              setCurrentView={handleViewChange}
+              accountSettings={accountSettings}
+              setAccountSettings={setAccountSettings}
+            />
+          </ProtectedRoute>
         }
       />
       <Route
         path="/task-manager"
         element={
-          <TaskManagerView
-            setCurrentView={handleViewChange}
-            accountSettings={accountSettings}
-            setAccountSettings={setAccountSettings}
-          />
+          <ProtectedRoute>
+            <TaskManagerView
+              setCurrentView={handleViewChange}
+              accountSettings={accountSettings}
+              setAccountSettings={setAccountSettings}
+            />
+          </ProtectedRoute>
         }
       />
       <Route
         path="/survey"
         element={
-          <SurveyView
-            setCurrentView={handleViewChange}
-            accountSettings={accountSettings}
-            setAccountSettings={setAccountSettings}
-          />
+          <ProtectedRoute>
+            <SurveyView
+              setCurrentView={handleViewChange}
+              accountSettings={accountSettings}
+              setAccountSettings={setAccountSettings}
+            />
+          </ProtectedRoute>
         }
       />
       
-      </Routes>
-    </>
+    </Routes>
   );
 }

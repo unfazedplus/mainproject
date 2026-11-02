@@ -1,21 +1,17 @@
 import {
-  Bell,
-  User,
+  Bookmark,
+  Eye,
   Heart,
   MessageCircle,
-  Share2,
-  Bookmark,
   Send,
+  Share2,
   Trash2,
-  ArrowLeft,
-  Eye
-} from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { useEffect, useRef } from "react";
-import type { Newsletter, AccountSettings } from "../../types/newsletter";
-import { ThemeToggle } from "../ThemeToggle";
-import { Logo } from "../Logo";
-import ThemeWrapper from "../ThemeWrapper";
+  User,
+} from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import type { AccountSettings, Newsletter } from '../../types/newsletter';
+import ThemeWrapper from '../ThemeWrapper';
+import { ViewHeader } from './ViewHeader';
 
 interface ArticleViewProps {
   article: Newsletter;
@@ -27,7 +23,7 @@ interface ArticleViewProps {
   setNewComment: (comment: string) => void;
   handleAddComment: (postId: string) => void;
   handleDeleteComment: (postId: string, commentId: number) => void;
-  setCurrentView: (view: "login" | "home" | "article" | "create") => void;
+  setCurrentView: (view: 'login' | 'home' | 'article' | 'create') => void;
   accountSettings: AccountSettings;
   setAccountSettings: (settings: AccountSettings) => void;
 }
@@ -42,196 +38,168 @@ export function ArticleView({
   setNewComment,
   handleAddComment,
   handleDeleteComment,
-
   accountSettings,
-  setAccountSettings
+  setAccountSettings,
 }: ArticleViewProps) {
   const navigate = useNavigate();
-  const commentInputRef = useRef<HTMLInputElement>(null);
-  
-  // Maintain focus on the input field
-  useEffect(() => {
-    if (commentInputRef.current) {
-      commentInputRef.current.focus();
-    }
-  }, [newComment]);
+
   return (
     <ThemeWrapper>
-      <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line shadow-custom">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <button onClick={() => navigate('/')} className="flex items-center hover:opacity-80 transition-opacity duration-200">
-                <Logo width={56} height={56} />
-              </button>
-              <div className="hidden sm:block w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
-              <span className="hidden sm:block text-lg font-semibold text-ink">Staff Newsletter</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <button className="p-2 rounded-xl bg-surface-secondary hover:bg-surface-tertiary text-ink-secondary transition-colors duration-200 shadow-custom">
-                <Bell className="w-5 h-5" />
-              </button>
-              <ThemeToggle 
-                accountSettings={accountSettings} 
-                setAccountSettings={setAccountSettings}
-              />
-              <div className="w-8 h-8 gradient-orange-purple rounded-full flex items-center justify-center">
-                <User className="w-4 h-4 text-white" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <ViewHeader
+        title="Staff Newsletter"
+        onBack={() => navigate('/')}
+        backLabel="Newsletter"
+        accountSettings={accountSettings}
+        setAccountSettings={setAccountSettings}
+      />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <button
-          onClick={() => navigate('/')}
-          className="mb-6 p-2 sm:p-2.5 rounded-xl bg-surface-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 text-ink-secondary hover:text-orange-500 transition-all duration-200 shadow-custom"
-          aria-label="Back to Newsletter"
-        >
-          <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-        </button>
-
-        <article className="bg-surface border border-line rounded-xl shadow-custom hover:shadow-lg transition-all duration-200 p-8">
-          <div className="mb-6">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-500 mb-4">
+      <main className="app-container-narrow app-page">
+        <article className="app-card overflow-hidden p-4 sm:p-8 lg:p-10">
+          <header className="border-b border-line pb-5 sm:pb-7">
+            <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
               {article.category}
             </span>
-            <h1 className="text-3xl sm:text-4xl font-bold text-ink mb-4 leading-tight">{article.title}</h1>
-            <div className="flex flex-wrap items-center gap-4 text-sm text-ink-secondary">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 gradient-orange-purple rounded-full flex items-center justify-center">
-                  <User className="w-3 h-3 text-white" />
-                </div>
-                <span className="font-medium">{article.author}</span>
-                {article.role && <span>• {article.role}</span>}
-              </div>
-              <span>•</span>
-              <span>{article.date}</span>
-              <span>•</span>
-              <div className="flex items-center gap-1">
-                <Eye className="w-4 h-4" />
-                <span>{article.views} views</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="prose prose-lg max-w-none mb-8">
-            <p className="text-xl text-ink-secondary leading-relaxed mb-6">{article.excerpt}</p>
-            <p className="text-ink-secondary leading-relaxed mb-6">
-              Our product team has been working tirelessly to bring you the most
-              innovative features that will revolutionize how our customers
-              discover and purchase quality products. The upcoming quarter
-              promises to be our most exciting yet.
+            <h1 className="mt-3 text-[1.375rem] font-bold leading-tight tracking-tight text-ink sm:mt-4 sm:text-4xl">
+              {article.title}
+            </h1>
+            <p className="mt-3 text-base leading-7 text-ink-secondary sm:mt-4 sm:text-xl sm:leading-8">
+              {article.excerpt}
             </p>
-            <h2 className="text-2xl font-bold text-ink mb-4">Key Highlights</h2>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-3">
-                <span className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></span>
-                <span className="text-ink-secondary">
-                  AI-powered product recommendations based on customer behavior
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-ink-secondary sm:mt-6 sm:gap-x-4 sm:gap-y-3 sm:text-sm">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="gradient-orange-purple flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
+                  <User className="h-4 w-4 text-white" />
                 </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="w-2 h-2 bg-teal-500 rounded-full mt-2 flex-shrink-0"></span>
-                <span className="text-ink-secondary">Enhanced vendor dashboard with real-time analytics</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></span>
-                <span className="text-ink-secondary">Mobile app redesign for improved user experience</span>
-              </li>
-            </ul>
+                <span className="min-w-0">
+                  <span className="font-semibold text-ink">{article.author}</span>
+                  {article.role && <span className="ml-1">· {article.role}</span>}
+                </span>
+              </div>
+              <span>{article.date}</span>
+              <span className="flex items-center gap-1.5">
+                <Eye className="h-4 w-4" />
+                {article.views} views
+              </span>
+            </div>
+          </header>
+
+          <div className="space-y-5 py-5 text-sm leading-6 text-ink-secondary sm:space-y-6 sm:py-7 sm:text-lg sm:leading-8">
+            <p>
+              Our product team has been working tirelessly to bring you the most innovative features that will
+              improve how our customers discover and purchase quality products. The upcoming quarter promises to
+              be our most exciting yet.
+            </p>
+            <section>
+              <h2 className="text-lg font-bold text-ink sm:text-2xl">Key highlights</h2>
+              <ul className="mt-4 space-y-3">
+                {[
+                  'AI-powered product recommendations based on customer behavior',
+                  'Enhanced vendor dashboard with real-time analytics',
+                  'Mobile app redesign for an improved user experience',
+                ].map((highlight) => (
+                  <li key={highlight} className="flex items-start gap-3">
+                    <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-orange-500" />
+                    <span>{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
 
-          <div className="flex items-center justify-between pt-6 border-t border-line mb-8">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
+            <div className="flex flex-wrap items-center gap-1 sm:gap-2">
               <button
+                type="button"
                 onClick={() => toggleLike(article.id)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 ${
-                  likedPosts.has(article.id)
-                    ? 'bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400'
-                    : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
+                className={`btn-ghost px-3 text-sm ${
+                  likedPosts.has(article.id) ? 'bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-300' : ''
                 }`}
+                aria-pressed={likedPosts.has(article.id)}
+                aria-label="Like article"
               >
-                <Heart className={`w-4 h-4 ${likedPosts.has(article.id) ? 'fill-current' : ''}`} />
-                <span className="text-sm font-medium">
-                  {article.likes}
-                </span>
+                <Heart className={`h-4 w-4 ${likedPosts.has(article.id) ? 'fill-current' : ''}`} />
+                {article.likes}
               </button>
-              <button className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors duration-200">
-                <MessageCircle className="w-4 h-4" />
-                <span className="text-sm font-medium">{article.comments}</span>
+              <button type="button" className="btn-ghost px-3 text-sm" aria-label="View comments">
+                <MessageCircle className="h-4 w-4" />
+                {article.comments}
               </button>
-              <button className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors duration-200">
-                <Share2 className="w-4 h-4" />
-                <span className="text-sm font-medium">Share</span>
+              <button type="button" className="btn-ghost px-3 text-sm">
+                <Share2 className="h-4 w-4" />
+                <span className="hidden sm:inline">Share</span>
               </button>
             </div>
             <button
+              type="button"
               onClick={() => toggleBookmark(article.id)}
-              className={`p-2 rounded-lg transition-all duration-200 ${
-                bookmarkedPosts.has(article.id)
-                  ? 'bg-surface-secondary-50 dark:bg-surface-secondary-900/30 text-ink-secondary-600 dark:text-ink-secondary-400'
-                  : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
-              }`}
+              className={`icon-button ${bookmarkedPosts.has(article.id) ? 'border-orange-300 bg-orange-50 text-orange-600 dark:bg-orange-950/30' : ''}`}
+              aria-pressed={bookmarkedPosts.has(article.id)}
+              aria-label="Bookmark article"
             >
-              <Bookmark className={`w-4 h-4 ${bookmarkedPosts.has(article.id) ? 'fill-current' : ''}`} />
+              <Bookmark className={`h-4 w-4 ${bookmarkedPosts.has(article.id) ? 'fill-current' : ''}`} />
             </button>
           </div>
 
-          <div className="border-t border-line pt-8">
-            <h3 className="text-xl font-bold text-ink mb-6">Comments ({article.comments})</h3>
-
-            <div className="mb-6">
-              <div className="flex gap-3">
-                <input
-                  type="text"
-                  value={newComment}
-                  onChange={(e) => setNewComment(e.target.value)}
-                  ref={commentInputRef}
-                  className="flex-1 min-w-0 px-4 py-3 border border-line rounded-lg bg-surface-secondary text-ink placeholder-text-ink-muted focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200"
-                  placeholder="Add a comment..."
-                />
-                <button
-                  onClick={() => handleAddComment(article.id)}
-                  disabled={!newComment.trim()}
-                  className="flex-shrink-0 px-4 py-3 bg-orange-500 hover:bg-orange-600 disabled:bg-surface-tertiary disabled:text-ink-muted text-white rounded-lg transition-colors duration-200 disabled:cursor-not-allowed"
-                >
-                  <Send className="w-4 h-4" />
-                </button>
+          <section className="pt-6 sm:pt-8">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-bold text-ink">Comments</h2>
+                <p className="mt-1 text-sm text-ink-secondary">Join the conversation with your team.</p>
               </div>
+              <span className="text-sm font-medium text-ink-muted">{article.comments}</span>
             </div>
 
-            <div className="space-y-4">
-              {article.commentsList &&
-                article.commentsList.map((comment) => (
-                  <div key={comment.id} className="flex gap-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                    <div className="w-8 h-8 gradient-orange-vibrant rounded-full flex items-center justify-center flex-shrink-0">
-                      <User className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-medium text-gray-900 dark:text-white">{comment.author}</span>
-                        <span className="text-sm text-gray-500 dark:text-gray-400">{comment.date}</span>
-                      </div>
-                      <p className="text-gray-600 dark:text-gray-300">{comment.text}</p>
-                    </div>
-                    {comment.author === "You" && (
-                      <button
-                        onClick={() =>
-                          handleDeleteComment(article.id, comment.id)
-                        }
-                        className="p-2 text-gray-400 hover:text-red-500 transition-colors duration-200"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                ))}
+            <div className="flex items-stretch gap-2 sm:gap-3">
+              <input
+                type="text"
+                value={newComment}
+                onChange={(event) => setNewComment(event.target.value)}
+                className="app-input min-w-0 px-4 py-3"
+                placeholder="Add a comment..."
+                aria-label="New comment"
+              />
+              <button
+                type="button"
+                onClick={() => handleAddComment(article.id)}
+                disabled={!newComment.trim()}
+                className="btn-primary shrink-0 px-4 disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-tertiary disabled:text-ink-muted disabled:shadow-none"
+                aria-label="Post comment"
+              >
+                <Send className="h-4 w-4" />
+                <span className="hidden sm:inline">Post</span>
+              </button>
             </div>
-          </div>
+
+            <div className="mt-6 space-y-3">
+              {article.commentsList?.map((comment) => (
+                <div key={comment.id} className="flex gap-3 rounded-xl border border-line bg-surface-secondary p-4">
+                  <div className="gradient-orange-vibrant flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
+                    <User className="h-4 w-4 text-white" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span className="font-semibold text-ink">{comment.author}</span>
+                      <span className="text-xs text-ink-muted">{comment.date}</span>
+                    </div>
+                    <p className="mt-1 break-words text-sm leading-6 text-ink-secondary">{comment.text}</p>
+                  </div>
+                  {comment.author === 'You' && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteComment(article.id, comment.id)}
+                      className="icon-button h-10 min-h-10 w-10 shrink-0 border-transparent text-ink-muted hover:text-red-500"
+                      aria-label="Delete comment"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
         </article>
-      </div>
+      </main>
     </ThemeWrapper>
   );
 }

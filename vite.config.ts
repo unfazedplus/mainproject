@@ -11,7 +11,8 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     react(),
-VitePWA({
+	VitePWA({
+      mode: process.platform === 'android' ? 'development' : 'production',
       registerType: 'autoUpdate',
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],

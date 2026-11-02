@@ -1,5 +1,4 @@
 import { supabase } from './supabase';
-import { fallbackAuth } from './fallback-auth';
 
 interface User {
   id: string;
@@ -21,26 +20,31 @@ interface SignupData {
   department: string;
 }
 
-// Check if Supabase is available
-const isSupabaseAvailable = async (): Promise<boolean> => {
-  try {
-    const { error } = await supabase.from('profiles').select('count').limit(1);
-    return !error;
-  } catch {
-    return false;
-  }
-};
+interface ProfileData {
+  full_name?: string | null;
+  department?: string | null;
+  location?: string | null;
+  avatar_url?: string | null;
+  created_at?: string | null;
+}
+
+interface AuthResult {
+  success: boolean;
+  message: string;
+  user?: User;
+  profileData?: ProfileData | null;
+}
+
+function clearLegacyAuthData(): void {
+  localStorage.removeItem('users');
+  localStorage.removeItem('currentUser');
+}
 
 export const auth = {
-  signup: async (data: SignupData): Promise<{ success: boolean; message: string; user?: User }> => {
-    const useSupabase = await isSupabaseAvailable();
-    
-    if (!useSupabase) {
-      console.log('Using fallback authentication');
-      return fallbackAuth.signup(data);
-    }
-
+  signup: async (data: SignupData): Promise<AuthResult> => {
     try {
+      clearLegacyAuthData();
+
       if (data.password !== data.confirmPassword) {
         return { success: false, message: 'Passwords do not match' };
       }
@@ -57,15 +61,10 @@ export const auth = {
       });
 
       if (error) {
-        console.log('Supabase signup failed, using fallback:', error.message);
-        const fallbackResult = fallbackAuth.signup(data);
-        return fallbackResult;
+        return { success: false, message: error.message };
       }
 
       if (authData.user) {
-        // Also store in fallback for redundancy
-        fallbackAuth.signup(data);
-        
         const user: User = {
           id: authData.user.id,
           name: data.name,
@@ -80,52 +79,37 @@ export const auth = {
         };
       }
 
-      return fallbackAuth.signup(data);
+      return { success: false, message: 'Account creation failed' };
     } catch (error) {
-      console.error('Signup error, using fallback:', error);
-      return fallbackAuth.signup(data);
+      console.error('Signup error:', error);
+      return { success: false, message: 'Connection error. Please try again.' };
     }
   },
 
-  login: async (data: LoginData): Promise<{ success: boolean; message: string; user?: User; profileData?: any }> => {
-    console.log('🔐 Attempting login for:', data.email);
-    
+  login: async (data: LoginData): Promise<AuthResult> => {
     try {
+      clearLegacyAuthData();
+
       const { data: authData, error } = await supabase.auth.signInWithPassword({
         email: data.email,
         password: data.password
       });
 
       if (error) {
-        console.error('❌ Supabase login error:', error);
-        console.log('Trying fallback authentication...');
-        
-        const fallbackResult = fallbackAuth.login(data);
-        if (fallbackResult.success) {
-          console.log('✅ Fallback login successful - profile pictures not supported in fallback mode');
-          return fallbackResult;
-        }
-        
-        return { success: false, message: 'Invalid email or password' };
+        return { success: false, message: error.message };
       }
 
       if (authData.user) {
-        console.log('✅ Supabase login successful for user:', authData.user.id);
-        
-        // Load profile data from Supabase
         const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select('*')
           .eq('id', authData.user.id)
           .single();
-        
-        console.log('📋 Profile data from Supabase:', profileData);
-        console.log('🖼️ Avatar URL:', profileData?.avatar_url);
-        
+
         if (profileError) {
-          console.error('❌ Profile load error:', profileError);
+          console.error('Profile load error:', profileError);
         }
-        
+
         const user: User = {
           id: authData.user.id,
           name: profileData?.full_name || authData.user.user_metadata?.full_name || authData.user.email || '',
@@ -138,37 +122,29 @@ export const auth = {
 
       return { success: false, message: 'Login failed - no user returned' };
     } catch (error) {
-      console.error('❌ Network/connection error:', error);
+      console.error('Network/connection error:', error);
       return { success: false, message: 'Connection error. Please try again.' };
     }
   },
 
   logout: async (): Promise<void> => {
     try {
-      const useSupabase = await isSupabaseAvailable();
-      if (useSupabase) {
-        await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        console.error('Supabase logout error:', error);
       }
-      fallbackAuth.logout();
     } catch (error) {
       console.error('Logout error:', error);
-      fallbackAuth.logout();
+    } finally {
+      clearLegacyAuthData();
     }
   },
 
   getCurrentUser: async (): Promise<User | null> => {
-    const useSupabase = await isSupabaseAvailable();
-    
-    if (!useSupabase) {
-      return fallbackAuth.getCurrentUser();
-    }
-
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      
-      if (!user) {
-        return fallbackAuth.getCurrentUser();
-      }
+
+      if (!user) return null;
 
       return {
         id: user.id,
@@ -177,24 +153,19 @@ export const auth = {
         department: user.user_metadata?.department || 'Product Team'
       };
     } catch (error) {
-      console.error('Get current user error, using fallback:', error);
-      return fallbackAuth.getCurrentUser();
+      console.error('Get current user error:', error);
+      return null;
     }
   },
 
   isAuthenticated: async (): Promise<boolean> => {
-    const useSupabase = await isSupabaseAvailable();
-    
-    if (!useSupabase) {
-      return fallbackAuth.isAuthenticated();
-    }
-
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      return !!user || fallbackAuth.isAuthenticated();
+      clearLegacyAuthData();
+      const { data: { session } } = await supabase.auth.getSession();
+      return !!session?.user;
     } catch (error) {
-      console.error('Auth check error, using fallback:', error);
-      return fallbackAuth.isAuthenticated();
+      console.error('Auth check error:', error);
+      return false;
     }
   }
 };

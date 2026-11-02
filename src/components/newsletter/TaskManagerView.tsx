@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Header } from './Header';
 import ThemeWrapper from '../ThemeWrapper';
 import { supabase } from '../../utils/supabase';
 import type { AccountSettings } from '../../types/newsletter';
 import type { Task } from '../types';
-import { CheckCircle, Circle, Edit, Trash2, Plus, ArrowLeft } from 'lucide-react';
+import { CheckCircle, Circle, Edit, Trash2, Plus } from 'lucide-react';
+import { ViewHeader } from './ViewHeader';
 
 interface TaskManagerViewProps {
   setCurrentView: (view: string) => void;
@@ -185,25 +185,18 @@ export function TaskManagerView({
 
   return (
     <ThemeWrapper>
-      <Header
-        showProfile={false}
-        setShowProfile={() => {}}
+      <ViewHeader
+        title="Task Manager"
+        onBack={() => setCurrentView('home')}
+        backLabel="Home"
         accountSettings={accountSettings}
         setAccountSettings={setAccountSettings}
-        searchQuery=""
-        setSearchQuery={() => {}}
-        showSearch={false}
       />
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="mb-8">
-          <button
-            className="mb-4 p-2 sm:p-2.5 rounded-xl bg-surface-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 text-ink-secondary hover:text-orange-500 transition-all duration-200 shadow-custom" aria-label="Back to Home"
-            onClick={() => setCurrentView('home')}
-          >
-            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-          </button>
-          <h1 className="text-3xl font-bold text-ink text-center">Task Manager</h1>
+      <main className="app-container-narrow app-page">
+        <div className="mb-5 sm:mb-7">
+          <h1 className="page-title">Task manager</h1>
+          <p className="page-description">Keep track of personal tasks and outstanding work.</p>
         </div>
 
         <div className="mb-6 flex flex-wrap gap-2 justify-center">
@@ -230,17 +223,21 @@ export function TaskManagerView({
           )}
         </div>
 
-        <div className="bg-surface border border-line rounded-xl p-6 mb-8 shadow-custom text-center">
+        <div className="app-card mb-4 p-4 sm:mb-6 sm:p-6">
           <h3 className="text-lg font-semibold text-ink mb-4">
             {editingTask ? 'Edit Task' : 'Add New Task'}
           </h3>
           <form onSubmit={(e) => {
             e.preventDefault();
-            editingTask ? handleUpdateTask() : handleAddTask();
+            if (editingTask) {
+              handleUpdateTask();
+            } else {
+              handleAddTask();
+            }
           }} className="space-y-4">
             <input
               type="text"
-              className="w-full px-4 py-3 border border-line rounded-lg bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+              className="app-input px-4 py-3"
               placeholder="Task Title"
               value={editingTask ? editingTask.title : newTaskTitle}
               onChange={(e) => editingTask
@@ -250,7 +247,7 @@ export function TaskManagerView({
               required
             />
             <textarea
-              className="w-full px-4 py-3 border border-line rounded-lg bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+              className="app-input px-4 py-3"
               placeholder="Task Description"
               value={editingTask ? editingTask.description : newTaskDescription}
               onChange={(e) => editingTask
@@ -262,14 +259,14 @@ export function TaskManagerView({
             <div className="flex gap-3 justify-center">
               <button
                 type="submit"
-                className="flex items-center gap-2 px-6 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors"
+                className="btn-primary px-6"
               >
                 {editingTask ? 'Update Task' : <><Plus className="w-4 h-4" /> Add Task</>}
               </button>
               {editingTask && (
                 <button
                   type="button"
-                  className="px-6 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition-colors"
+                  className="btn-secondary px-6"
                   onClick={() => setEditingTask(null)}
                 >
                   Cancel
@@ -279,7 +276,7 @@ export function TaskManagerView({
           </form>
         </div>
 
-        <div className="bg-surface border border-line rounded-xl p-6 shadow-custom">
+        <div className="app-card p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-ink mb-4">
             Tasks ({filteredTasks.length})
           </h3>
@@ -290,7 +287,7 @@ export function TaskManagerView({
               {filteredTasks.map((task) => (
                 <div
                   key={task.id}
-                  className={`flex items-start gap-3 p-4 border rounded-lg transition-colors ${
+                  className={`flex items-start gap-2.5 rounded-lg border p-3 transition-colors sm:gap-3 sm:p-4 ${
                     task.completed
                       ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
                       : 'bg-surface-secondary border-line'
@@ -337,7 +334,7 @@ export function TaskManagerView({
             </p>
           )}
         </div>
-      </div>
+      </main>
     </ThemeWrapper>
   );
 }

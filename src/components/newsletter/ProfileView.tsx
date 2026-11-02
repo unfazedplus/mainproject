@@ -1,246 +1,231 @@
 import { useState } from 'react';
-import { User, Mail, Calendar, MapPin, Edit2, Settings, LogOut, Bookmark, Eye, MessageCircle, Heart, X } from 'lucide-react';
-import type { UserProfile, Newsletter, AccountSettings } from '../../types/newsletter';
-import { ThemeToggle } from '../ThemeToggle';
-import { Logo } from '../Logo';
+import {
+  Bookmark,
+  Calendar,
+  Edit2,
+  Eye,
+  Heart,
+  LogOut,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Settings,
+  User,
+  X,
+} from 'lucide-react';
+import type { AccountSettings, Newsletter, UserProfile } from '../../types/newsletter';
 import ThemeWrapper from '../ThemeWrapper';
+import { ViewHeader } from './ViewHeader';
 
 interface ProfileViewProps {
   setCurrentView: (view: 'login' | 'home' | 'article' | 'create' | 'profile' | 'edit-profile' | 'settings') => void;
   userProfile: UserProfile;
-  bookmarkedPosts: Set<number>;
+  bookmarkedPosts: Set<string>;
   newsletters: Newsletter[];
-  viewArticle: (articleId: number) => void;
+  viewArticle: (articleId: string) => void;
   accountSettings: AccountSettings;
   setAccountSettings: (settings: AccountSettings) => void;
   handleLogout: () => void;
 }
 
-export function ProfileView({ 
-  setCurrentView, 
-  userProfile, 
-  bookmarkedPosts, 
-  newsletters, 
-  viewArticle, 
-  accountSettings, 
+export function ProfileView({
+  setCurrentView,
+  userProfile,
+  bookmarkedPosts,
+  newsletters,
+  viewArticle,
+  accountSettings,
   setAccountSettings,
-  handleLogout
+  handleLogout,
 }: ProfileViewProps) {
   const [showPhotoModal, setShowPhotoModal] = useState(false);
-  const bookmarkedNewsletters = newsletters.filter(newsletter => bookmarkedPosts.has(newsletter.id));
-  
-  // Function to get the actual profile picture URL
+  const bookmarkedNewsletters = newsletters.filter((newsletter) => bookmarkedPosts.has(newsletter.id));
 
   return (
     <ThemeWrapper>
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line shadow-custom">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <button onClick={() => setCurrentView('home')} className="flex items-center">
-                <Logo className="w-14 h-14" />
-              </button>
-              <div className="w-px h-4 sm:h-6 bg-gray-300 dark:bg-gray-600"></div>
-              <span className="text-xs sm:text-sm md:text-lg font-semibold text-ink truncate">My Profile</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <ThemeToggle 
-                accountSettings={accountSettings} 
-                setAccountSettings={setAccountSettings}
-              />
-              <button 
-                onClick={() => setCurrentView('home')} 
-                className="px-2 sm:px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg sm:rounded-xl text-xs sm:text-sm transition-colors shadow-custom"
-              >
-                <span className="hidden xs:inline">Back to </span>Home
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <ViewHeader
+        title="My Profile"
+        onBack={() => setCurrentView('home')}
+        backLabel="Home"
+        accountSettings={accountSettings}
+        setAccountSettings={setAccountSettings}
+      />
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* Profile Header */}
-        <div className="bg-surface border border-line rounded-xl p-8 mb-8 shadow-custom">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-            <div className="relative">
+      <main className="app-container app-page max-w-5xl">
+        <section className="app-card p-4 sm:p-8">
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start sm:gap-5">
+            <button
+              type="button"
+              onClick={() => setShowPhotoModal(true)}
+              className="shrink-0 rounded-full focus-visible:outline-offset-4"
+              aria-label="View profile photo"
+            >
               {userProfile.profilePicture ? (
-                <img 
+                <img
                   src={userProfile.profilePicture}
-                  alt="Profile" 
-                  className="w-24 h-24 rounded-full object-cover border-4 border-orange-200 cursor-pointer hover:opacity-80 transition-opacity duration-200"
-                  onClick={() => setShowPhotoModal(true)}
+                  alt={`${userProfile.name || 'User'} profile`}
+                  className="h-20 w-20 rounded-full border-4 border-orange-100 object-cover transition-opacity hover:opacity-90 sm:h-28 sm:w-28"
                 />
               ) : (
-                <div className="w-24 h-24 gradient-orange-purple rounded-full flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity duration-200"
-                     onClick={() => setShowPhotoModal(true)}>
-                  <User className="w-12 h-12 text-white" />
-                </div>
+                <span className="gradient-orange-purple flex h-20 w-20 items-center justify-center rounded-full sm:h-28 sm:w-28">
+                  <User className="h-10 w-10 text-white sm:h-12 sm:w-12" />
+                </span>
               )}
-            </div>
-            <div className="flex-1 text-center sm:text-left">
-              <h1 className="text-3xl font-bold text-ink mb-2">
+            </button>
+
+            <div className="min-w-0 flex-1 text-center sm:text-left">
+              <p className="text-sm font-semibold uppercase tracking-wider text-orange-600">{userProfile.department || 'Staff'}</p>
+              <h1 className="mt-1.5 break-words text-xl font-bold tracking-tight text-ink sm:mt-2 sm:text-3xl">
                 {userProfile.name || 'Your Name'}
               </h1>
-              <p className="text-lg text-ink-secondary mb-1">Staff Member</p>
-              <p className="text-orange-500 font-medium">{userProfile.department}</p>
+              <p className="mt-1 text-ink-secondary">Staff member</p>
             </div>
-            <button 
-              onClick={() => setCurrentView('edit-profile')}
-              className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors shadow-custom"
-            >
-              <Edit2 className="w-4 h-4" />
+
+            <button type="button" onClick={() => setCurrentView('edit-profile')} className="btn-primary w-full px-4 sm:w-auto">
+              <Edit2 className="h-4 w-4" />
               Edit Profile
             </button>
           </div>
-        </div>
+        </section>
 
-        <div className="grid md:grid-cols-2 gap-8">
-        {/* Contact Information */}
-        <div className="bg-surface border border-line rounded-xl p-6 shadow-custom">
-          <h2 className="text-xl font-semibold text-ink mb-6">Contact Information</h2>
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <Mail className="w-5 h-5 text-orange-500" />
-              <div>
-                <p className="text-sm text-ink-muted">Email</p>
-                <p className="font-medium text-ink">{userProfile.email || 'you@company.com'}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Calendar className="w-5 h-5 text-teal-500" />
-              <div>
-                <p className="text-sm text-ink-muted">Joined</p>
-                <p className="font-medium text-ink">{userProfile.joinedDate}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <MapPin className="w-5 h-5 text-orange-500" />
-              <div>
-                <p className="text-sm text-ink-muted">Location</p>
-                <p className="font-medium text-ink">{userProfile.location || 'Not specified'}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Activity Stats */}
-        <div className="bg-surface border border-line rounded-xl p-6 shadow-custom">
-          <h2 className="text-xl font-semibold text-ink mb-6">Activity</h2>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-orange-500">5</div>
-              <div className="text-sm text-ink-muted">Posts Created</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-teal-500">24</div>
-              <div className="text-sm text-ink-muted">Comments</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-orange-500">{bookmarkedPosts.size}</div>
-              <div className="text-sm text-ink-muted">Bookmarked</div>
-            </div>
-          </div>
-        </div>
-        </div>
-
-        {/* Bookmarked Posts */}
-      {bookmarkedNewsletters.length > 0 && (
-        <div className="mt-8 bg-surface border border-line rounded-xl p-6 shadow-custom">
-          <h2 className="text-xl font-semibold text-ink mb-6 flex items-center gap-2">
-            <Bookmark className="w-5 h-5 text-teal-500" />
-            Bookmarked Posts ({bookmarkedNewsletters.length})
-          </h2>
-          <div className="grid gap-4">
-            {bookmarkedNewsletters.map((newsletter) => (
-              <div 
-                key={newsletter.id} 
-                className="border border-line rounded-xl p-4 hover:border-orange-500 transition-colors cursor-pointer bg-surface-secondary"
-                onClick={() => viewArticle(newsletter.id)}
-              >
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-xs font-medium text-orange-500 bg-orange-100 px-3 py-1 rounded-full">
-                    {newsletter.category}
-                  </span>
-                  <span className="text-xs text-ink-muted">{newsletter.date}</span>
-                </div>
-                <h3 className="font-semibold text-ink mb-1 hover:text-orange-500 transition-colors">
-                  {newsletter.title}
-                </h3>
-                <p className="text-sm text-ink-secondary mb-3">By {newsletter.author}</p>
-                <div className="flex items-center gap-4 text-xs text-ink-muted">
-                  <span className="flex items-center gap-1">
-                    <Heart className="w-3 h-3" /> {newsletter.likes}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <MessageCircle className="w-3 h-3" /> {newsletter.comments}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Eye className="w-3 h-3" /> {newsletter.views}
-                  </span>
+        <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 md:grid-cols-2">
+          <section className="app-card p-4 sm:p-6">
+            <h2 className="text-lg font-semibold text-ink">Contact information</h2>
+            <dl className="mt-5 space-y-5">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-950/30">
+                  <Mail className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <dt className="text-sm text-ink-muted">Email</dt>
+                  <dd className="break-words font-medium text-ink">{userProfile.email || 'you@company.com'}</dd>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-950/30">
+                  <Calendar className="h-5 w-5" />
+                </span>
+                <div>
+                  <dt className="text-sm text-ink-muted">Joined</dt>
+                  <dd className="font-medium text-ink">{userProfile.joinedDate || 'Not available'}</dd>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-950/30">
+                  <MapPin className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <dt className="text-sm text-ink-muted">Location</dt>
+                  <dd className="break-words font-medium text-ink">{userProfile.location || 'Not specified'}</dd>
+                </div>
+              </div>
+            </dl>
+          </section>
 
-      {/* Quick Actions */}
-      <div className="mt-8 bg-surface border border-line rounded-xl p-6 shadow-custom">
-        <h2 className="text-xl font-semibold text-ink mb-6">Quick Actions</h2>
-        <div className="grid sm:grid-cols-3 gap-4">
-          <button 
-            onClick={() => setCurrentView('create')}
-            className="flex items-center gap-3 p-4 border border-line rounded-xl hover:border-orange-500 hover:bg-orange-100 transition-colors"
-          >
-            <Edit2 className="w-5 h-5 text-orange-500" />
-            <span className="font-medium text-ink">Create New Post</span>
-          </button>
-          <button 
-            onClick={() => setCurrentView('settings')}
-            className="flex items-center gap-3 p-4 border border-line rounded-xl hover:border-teal-500 hover:bg-teal-100 transition-colors"
-          >
-            <Settings className="w-5 h-5 text-teal-500" />
-            <span className="font-medium text-ink">Account Settings</span>
-          </button>
-          <button 
-            onClick={handleLogout}
-            className="flex items-center gap-3 p-4 border border-red-200 rounded-xl hover:border-red-300 hover:bg-red-50 transition-colors"
-          >
-            <LogOut className="w-5 h-5 text-red-500" />
-            <span className="font-medium text-red-600">Sign Out</span>
-          </button>
+          <section className="app-card p-4 sm:p-6">
+            <h2 className="text-lg font-semibold text-ink">Activity</h2>
+            <div className="mt-5 grid grid-cols-3 divide-x divide-line rounded-xl border border-line bg-surface-secondary py-5">
+              {[
+                ['5', 'Posts'],
+                ['24', 'Comments'],
+                [String(bookmarkedPosts.size), 'Saved'],
+              ].map(([value, label]) => (
+                <div key={label} className="px-2 text-center">
+                  <div className="text-xl font-bold text-orange-600 sm:text-2xl">{value}</div>
+                  <div className="mt-1 text-xs text-ink-muted sm:text-sm">{label}</div>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
-      </div>
-      </div>
 
-      {/* Photo Modal */}
-      {showPhotoModal && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
-          onClick={() => setShowPhotoModal(false)}
-        >
-          <div className="relative max-w-2xl max-h-[90vh] p-4">
-            <button 
-              onClick={() => setShowPhotoModal(false)}
-              className="absolute -top-2 -right-2 z-10 p-2 bg-white dark:bg-gray-800 rounded-full shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200"
+        {bookmarkedNewsletters.length > 0 && (
+          <section className="app-card mt-4 p-4 sm:mt-6 sm:p-6">
+            <div className="flex items-center gap-2">
+              <Bookmark className="h-5 w-5 text-orange-600" />
+              <h2 className="text-lg font-semibold text-ink">Bookmarked posts</h2>
+              <span className="ml-auto text-sm text-ink-muted">{bookmarkedNewsletters.length}</span>
+            </div>
+            <div className="mt-5 grid gap-3">
+              {bookmarkedNewsletters.map((newsletter) => (
+                <button
+                  type="button"
+                  key={newsletter.id}
+                  className="rounded-xl border border-line bg-surface-secondary p-4 text-left transition-colors hover:border-orange-300 hover:bg-orange-50/50 dark:hover:bg-orange-950/10"
+                  onClick={() => viewArticle(newsletter.id)}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
+                      {newsletter.category}
+                    </span>
+                    <span className="text-xs text-ink-muted">{newsletter.date}</span>
+                  </div>
+                  <h3 className="mt-3 font-semibold text-ink">{newsletter.title}</h3>
+                  <p className="mt-1 text-sm text-ink-secondary">By {newsletter.author}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-ink-muted">
+                    <span className="flex items-center gap-1"><Heart className="h-3.5 w-3.5" /> {newsletter.likes}</span>
+                    <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5" /> {newsletter.comments}</span>
+                    <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {newsletter.views}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="app-card mt-4 p-4 sm:mt-6 sm:p-6">
+          <h2 className="text-lg font-semibold text-ink">Quick actions</h2>
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <button type="button" onClick={() => setCurrentView('create')} className="btn-secondary justify-start px-4 py-3">
+              <Edit2 className="h-4 w-4 text-orange-600" />
+              Create New Post
+            </button>
+            <button type="button" onClick={() => setCurrentView('settings')} className="btn-secondary justify-start px-4 py-3">
+              <Settings className="h-4 w-4 text-orange-600" />
+              Account Settings
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex min-h-11 items-center justify-start gap-2 rounded-xl border border-red-200 bg-surface px-4 py-3 font-semibold text-red-600 transition-colors hover:bg-red-50 dark:border-red-900/60 dark:hover:bg-red-950/20"
             >
-              <X className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+              <LogOut className="h-4 w-4" />
+              Sign Out
+            </button>
+          </div>
+        </section>
+      </main>
+
+      {showPhotoModal && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setShowPhotoModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Profile photo"
+        >
+          <div className="relative flex max-h-[90vh] max-w-2xl items-center justify-center">
+            <button
+              type="button"
+              onClick={() => setShowPhotoModal(false)}
+              className="icon-button absolute right-2 top-2 z-10 border-white/20 bg-black/50 text-white hover:bg-black/70"
+              aria-label="Close profile photo"
+            >
+              <X className="h-5 w-5" />
             </button>
             {userProfile.profilePicture ? (
-              <img 
-                src={userProfile.profilePicture} 
-                alt="Profile" 
-                className="max-w-full max-h-full rounded-lg shadow-2xl"
-                onClick={(e) => e.stopPropagation()}
+              <img
+                src={userProfile.profilePicture}
+                alt={`${userProfile.name || 'User'} profile`}
+                className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl"
+                onClick={(event) => event.stopPropagation()}
               />
             ) : (
-              <div 
-                className="w-96 h-96 gradient-orange-purple rounded-lg flex items-center justify-center shadow-2xl"
-                onClick={(e) => e.stopPropagation()}
+              <div
+                className="gradient-orange-purple flex aspect-square w-[min(80vw,24rem)] items-center justify-center rounded-2xl shadow-2xl"
+                onClick={(event) => event.stopPropagation()}
               >
-                <User className="w-48 h-48 text-white" />
+                <User className="h-1/2 w-1/2 text-white" />
               </div>
             )}
           </div>

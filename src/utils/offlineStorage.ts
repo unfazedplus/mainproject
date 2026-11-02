@@ -1,5 +1,22 @@
 import { pwaManager } from './pwa';
 
+type OfflinePostInput = Record<string, unknown>;
+
+interface OfflinePost extends OfflinePostInput {
+  id: string;
+  isOffline: true;
+  createdAt: string;
+}
+
+interface OfflineComment {
+  postId: string;
+  comment: string;
+  id: string;
+  author: string;
+  date: string;
+  isOffline: true;
+}
+
 // Enhanced storage with offline capabilities
 export class OfflineStorage {
   private static instance: OfflineStorage;
@@ -12,7 +29,7 @@ export class OfflineStorage {
   }
 
   // Store action for offline sync
-  async storeOfflineAction(type: string, data: any): Promise<void> {
+  async storeOfflineAction(type: string, data: unknown): Promise<void> {
     if (!pwaManager.isOnline()) {
       await pwaManager.storeOfflineAction({
         type,
@@ -23,7 +40,7 @@ export class OfflineStorage {
   }
 
   // Handle offline post creation
-  async createPostOffline(postData: any): Promise<void> {
+  async createPostOffline(postData: OfflinePostInput): Promise<void> {
     await this.storeOfflineAction('CREATE_POST', postData);
     
     // Store in local cache
@@ -38,7 +55,7 @@ export class OfflineStorage {
   }
 
   // Handle offline comments
-  async addCommentOffline(postId: number, comment: string): Promise<void> {
+  async addCommentOffline(postId: string, comment: string): Promise<void> {
     await this.storeOfflineAction('ADD_COMMENT', { postId, comment });
     
     const offlineComments = this.getOfflineComments();
@@ -54,21 +71,21 @@ export class OfflineStorage {
   }
 
   // Handle offline likes
-  async toggleLikeOffline(postId: number, isLiked: boolean): Promise<void> {
+  async toggleLikeOffline(postId: string, isLiked: boolean): Promise<void> {
     await this.storeOfflineAction('TOGGLE_LIKE', { postId, isLiked });
   }
 
-  getOfflinePosts(): any[] {
+  getOfflinePosts(): OfflinePost[] {
     try {
-      return JSON.parse(localStorage.getItem('offlinePosts') || '[]');
+      return JSON.parse(localStorage.getItem('offlinePosts') || '[]') as OfflinePost[];
     } catch {
       return [];
     }
   }
 
-  getOfflineComments(): any[] {
+  getOfflineComments(): OfflineComment[] {
     try {
-      return JSON.parse(localStorage.getItem('offlineComments') || '[]');
+      return JSON.parse(localStorage.getItem('offlineComments') || '[]') as OfflineComment[];
     } catch {
       return [];
     }

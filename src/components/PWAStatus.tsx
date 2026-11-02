@@ -25,7 +25,7 @@ export function PWAStatus() {
       const hasServiceWorker = 'serviceWorker' in navigator;
       const hasManifest = !!document.querySelector('link[rel="manifest"]');
       const isInstalled = window.matchMedia('(display-mode: standalone)').matches || 
-                         (window as any).navigator.standalone === true;
+                         (navigator as Navigator & { standalone?: boolean }).standalone === true;
       
       setPwaStatus({
         isSecure,
@@ -50,8 +50,8 @@ export function PWAStatus() {
   if (import.meta.env.PROD || hideStatus) return null;
 
   return (
-    <div className="fixed top-4 right-4 bg-white border rounded-lg p-3 shadow-lg text-xs z-50">
-      <h4 className="font-semibold mb-2">PWA Status</h4>
+    <div className="fixed left-3 right-3 top-20 z-[55] rounded-xl border border-line bg-surface p-3 text-xs text-ink shadow-custom sm:left-auto sm:right-4 sm:w-64">
+      <h4 className="mb-2 font-semibold">PWA Status</h4>
       <div className="space-y-1">
         <div className={`flex items-center gap-2 ${pwaStatus.isSecure ? 'text-green-600' : 'text-red-600'}`}>
           <Shield className="w-3 h-3" />

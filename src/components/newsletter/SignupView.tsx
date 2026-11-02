@@ -41,32 +41,26 @@ export function SignupView({
   
   return (
     <ThemeWrapper>
-      <div className="min-h-screen bg-surface flex flex-col">
-        <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-orange-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-bounce-gentle"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-bounce-gentle" style={{animationDelay: '2s'}}></div>
-          <div className="absolute top-40 left-40 w-80 h-80 bg-orange-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-bounce-gentle" style={{animationDelay: '4s'}}></div>
-        </div>
+      <div className="auth-background flex min-h-screen flex-col">
+        <div className="relative flex flex-1 items-center justify-center px-3 py-6 sm:px-6 sm:py-10">
         
         {/* Back button */}
         <button 
           onClick={() => navigate('/landing')} 
-          className="absolute top-6 left-6 z-10 p-2 sm:p-2.5 rounded-xl bg-surface-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 text-ink-secondary hover:text-orange-500 transition-all duration-200 shadow-custom" aria-label="Back"
+          className="icon-button absolute left-4 top-4 z-10 sm:left-6 sm:top-6" aria-label="Back"
         >
           <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
         
         {/* Signup card */}
         <div className="relative z-10 w-full max-w-md">
-          <div className="bg-surface/95 backdrop-blur-xl rounded-2xl shadow-custom border border-line p-5 sm:p-8 animate-fade-in">
+          <div className="app-card p-4 sm:p-8">
             <div className="text-center mb-4 sm:mb-6">
               <div className="mb-3 sm:mb-4 flex justify-center">
-                <Logo width={100} height={29} />
+                <Logo width={88} height={26} />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-2">Create Account</h1>
-              <p className="text-ink-secondary">Join our newsletter community</p>
+              <h1 className="mb-2 text-xl font-bold text-ink sm:text-3xl">Create Account</h1>
+              <p className="text-sm text-ink-secondary sm:text-base">Join our newsletter community</p>
             </div>
              
         <form onSubmit={handleSignup} className="space-y-3 sm:space-y-4">
@@ -79,7 +73,7 @@ export function SignupView({
                 onChange={(e) =>
                   setSignupData({ ...signupData, name: e.target.value })
                 }
-                className="w-full px-4 py-3 bg-surface-secondary border border-line rounded-xl text-ink placeholder-text-ink-muted focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                className="app-input px-4 py-3"
                 placeholder="Enter your full name"
                 required
               />
@@ -94,7 +88,7 @@ export function SignupView({
                 onChange={(e) =>
                   setSignupData({ ...signupData, email: e.target.value })
                 }
-                className="w-full px-4 py-3 bg-surface-secondary border border-line rounded-xl text-ink placeholder-text-ink-muted focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                className="app-input px-4 py-3"
                 placeholder="your.email@good.com"
                 required
               />
@@ -108,7 +102,7 @@ export function SignupView({
                 onChange={(e) =>
                   setSignupData({ ...signupData, department: e.target.value })
                 }
-                className="w-full px-4 py-3 bg-surface-secondary border border-line rounded-xl text-ink focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                className="app-input px-4 py-3"
                 required
               >
                 <option value="">Select your department</option>
@@ -130,7 +124,7 @@ export function SignupView({
                   onChange={(e) =>
                     setSignupData({ ...signupData, password: e.target.value })
                   }
-                  className="w-full px-4 py-3 pr-12 bg-surface-secondary border border-line rounded-xl text-ink placeholder-text-ink-muted focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                  className="app-input px-4 py-3 pr-12"
                   placeholder="Create a password"
                   required
                 />
@@ -154,7 +148,7 @@ export function SignupView({
                   onChange={(e) =>
                     setSignupData({ ...signupData, confirmPassword: e.target.value })
                   }
-                  className="w-full px-4 py-3 pr-12 bg-surface-secondary border border-line rounded-xl text-ink placeholder-text-ink-muted focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                  className="app-input px-4 py-3 pr-12"
                   placeholder="Confirm your password"
                   required
                 />
@@ -168,7 +162,7 @@ export function SignupView({
               </div>
             </div>
 
-            <button type="submit" className="w-full gradient-orange-purple hover:opacity-90 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-custom hover:shadow-lg">
+            <button type="submit" className="btn-primary w-full px-4 py-3">
               Create Account
             </button>
 

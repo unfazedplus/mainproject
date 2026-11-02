@@ -50,7 +50,7 @@ export function TechTalkGenerator({ isOpen, onClose }: { isOpen: boolean; onClos
       };
 
       setTechTalk(newTechTalk);
-    } catch (error) {
+    } catch {
       // Fallback with Lorem Picsum image
       const fallbackCategories = ['AI/ML', 'Web Development', 'Cloud Computing'];
       const fallbackCategory = fallbackCategories[Math.floor(Math.random() * fallbackCategories.length)];
@@ -72,23 +72,23 @@ export function TechTalkGenerator({ isOpen, onClose }: { isOpen: boolean; onClos
   if (!isOpen) return null;
 
   return (
-    <div className="tech-talk-overlay" onClick={onClose}>
-      <div className="tech-talk-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="tech-talk-header">
-          <h2>💻 Tech Talk Ideas Generator</h2>
-          <button className="tech-talk-close" onClick={onClose}>
-            <X size={20} />
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm sm:p-4" onClick={onClose}>
+      <div className="app-card max-h-[92vh] w-full max-w-xl overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-line p-4 sm:p-5">
+          <h2 className="text-base font-semibold text-ink sm:text-lg">💻 Tech Talk Ideas</h2>
+          <button type="button" className="icon-button h-9 min-h-9 w-9" onClick={onClose} aria-label="Close tech talk generator">
+            <X size={18} />
           </button>
         </div>
 
-        <div className="tech-talk-content">
+        <div className="p-4 sm:p-5">
           {!techTalk ? (
-            <div className="tech-talk-welcome">
-              <div className="welcome-icon">💡</div>
-              <h3>Generate Your Next Tech Talk!</h3>
-              <p>Click the button below to get a random tech talk idea with all the details you need.</p>
+            <div className="py-4 text-center sm:py-6">
+              <div className="text-4xl">💡</div>
+              <h3 className="mt-3 text-lg font-semibold text-ink">Generate your next tech talk</h3>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink-secondary">Click below to get a random idea with the details needed to organize a useful session.</p>
               <button 
-                className="generate-btn" 
+                className="btn-primary mt-5 px-5 text-sm"
                 onClick={generateTechTalk}
                 disabled={isLoading}
               >
@@ -103,41 +103,42 @@ export function TechTalkGenerator({ isOpen, onClose }: { isOpen: boolean; onClos
               </button>
             </div>
           ) : (
-            <div className="tech-talk-card">
-              <div className="tech-talk-image">
+            <div className="overflow-hidden rounded-xl border border-line bg-surface-secondary">
+              <div className="relative h-40 sm:h-56">
                 <img 
                   src={techTalk.image} 
                   alt={techTalk.title}
+                  className="h-full w-full object-cover"
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
                     target.src = `https://picsum.photos/seed/fallback${Date.now()}/400/250`;
                   }}
                 />
-                <div className="category-badge">{techTalk.category}</div>
+                <div className="absolute left-3 top-3 rounded-full bg-orange-500 px-3 py-1 text-xs font-semibold text-white">{techTalk.category}</div>
               </div>
               
-              <div className="tech-talk-details">
-                <h3 className="tech-talk-title">{techTalk.title}</h3>
-                <p className="tech-talk-description">{techTalk.description}</p>
+              <div className="p-4 sm:p-5">
+                <h3 className="text-lg font-semibold text-ink sm:text-xl">{techTalk.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-ink-secondary">{techTalk.description}</p>
                 
-                <div className="tech-talk-meta">
-                  <div className="meta-item">
+                <div className="mt-4 grid gap-2 text-xs text-ink-secondary sm:grid-cols-3">
+                  <div className="flex items-center gap-2 rounded-lg border border-line bg-surface p-2.5">
                     <Clock size={16} />
                     <span>{techTalk.duration}</span>
                   </div>
-                  <div className="meta-item">
+                  <div className="flex items-center gap-2 rounded-lg border border-line bg-surface p-2.5">
                     <Users size={16} />
                     <span>{techTalk.audience}</span>
                   </div>
-                  <div className="meta-item">
+                  <div className="flex items-center gap-2 rounded-lg border border-line bg-surface p-2.5">
                     <Calendar size={16} />
                     <span>Schedule Now</span>
                   </div>
                 </div>
                 
-                <div className="tech-talk-actions">
+                <div className="mt-5 flex flex-col gap-2 sm:flex-row">
                   <button 
-                    className="generate-btn secondary" 
+                    className="btn-secondary flex-1 px-4 text-sm"
                     onClick={generateTechTalk}
                     disabled={isLoading}
                   >
@@ -150,7 +151,7 @@ export function TechTalkGenerator({ isOpen, onClose }: { isOpen: boolean; onClos
                       'Generate Another'
                     )}
                   </button>
-                  <button className="schedule-btn">
+                  <button className="btn-primary flex-1 px-4 text-sm">
                     Schedule Talk
                   </button>
                 </div>

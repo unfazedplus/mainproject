@@ -1,16 +1,18 @@
 import { useState, useEffect } from 'react';
 import { Download, X } from 'lucide-react';
+import type { BeforeInstallPromptEvent } from '../utils/pwa';
 
 export function InstallPrompt() {
   const [showPrompt, setShowPrompt] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
-    const handleBeforeInstallPrompt = (e: any) => {
+    const handleBeforeInstallPrompt = (event: Event) => {
+      const installEvent = event as BeforeInstallPromptEvent;
       console.log('beforeinstallprompt event fired');
-      e.preventDefault();
-      setDeferredPrompt(e);
+      installEvent.preventDefault();
+      setDeferredPrompt(installEvent);
       setShowPrompt(true);
     };
 
@@ -79,30 +81,30 @@ export function InstallPrompt() {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-sm z-50 animate-slide-up">
-      <div className="bg-surface border border-line rounded-xl p-4 shadow-custom">
+    <div className="fixed inset-x-3 bottom-3 z-[60] animate-slide-up sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-full sm:max-w-sm">
+      <div className="app-card p-4 sm:p-5">
         <div className="flex items-start gap-3">
-          <div className="p-2 bg-orange-100 rounded-lg">
-            <Download className="w-5 h-5 text-orange-500" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 dark:bg-orange-900/30">
+            <Download className="h-5 w-5 text-orange-600 dark:text-orange-300" />
           </div>
-          <div className="flex-1">
-            <h3 className="font-semibold text-ink mb-1">
+          <div className="min-w-0 flex-1">
+            <h3 className="mb-1 font-semibold text-ink">
               Install Newsletter App
             </h3>
-            <p className="text-sm text-ink-secondary mb-3">
+            <p className="mb-4 text-sm leading-6 text-ink-secondary">
               Add to your home screen for quick access and offline reading!
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 min-[380px]:flex-row">
               <button
                 onClick={handleInstall}
                 disabled={isInstalling}
-                className="flex-1 bg-orange-500 hover:bg-orange-600 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                className="btn-primary flex-1 px-4 text-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isInstalling ? 'Installing...' : 'Install'}
               </button>
               <button
                 onClick={handleDismiss}
-                className="px-3 py-2 text-ink-secondary hover:bg-surface-secondary rounded-lg transition-colors"
+                className="btn-secondary px-4 text-sm"
               >
                 Later
               </button>
@@ -110,9 +112,10 @@ export function InstallPrompt() {
           </div>
           <button
             onClick={handleDismiss}
-            className="p-1 text-ink-muted hover:text-ink-secondary transition-colors"
+            className="icon-button h-9 min-h-9 w-9 shrink-0 border-transparent"
+            aria-label="Dismiss install prompt"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
       </div>

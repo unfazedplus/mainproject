@@ -1,106 +1,101 @@
-import { ArrowRight, Users, TrendingUp, MessageCircle } from 'lucide-react';
+import { ArrowRight, MessageCircle, TrendingUp, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Logo } from '../Logo';
 
-
-
+const metrics = [
+  { icon: Users, value: '247', label: 'Active members' },
+  { icon: MessageCircle, value: '1.2K', label: 'Posts shared' },
+  { icon: TrendingUp, value: '94%', label: 'Engagement' },
+];
 
 export function Hero() {
   const navigate = useNavigate();
+
   return (
-    <section className="min-h-screen bg-surface flex items-center justify-center px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-        <div className="text-center lg:text-left animate-fade-in">
-          <div className="inline-flex items-center px-4 py-2 rounded-full bg-orange-100 text-orange-500 text-sm font-medium mb-6">
-            <span>✨ Stay Connected</span>
+    <section className="flex flex-1 flex-col bg-surface-secondary">
+      <nav className="border-b border-line bg-surface/90 backdrop-blur-xl">
+        <div className="app-container flex min-h-[3.25rem] items-center justify-between gap-3 py-1 sm:min-h-14">
+          <div className="flex items-center gap-3">
+            <Logo className="h-7 w-auto sm:h-8" />
+            <span className="hidden text-sm font-semibold text-ink sm:inline">Staff Newsletter</span>
           </div>
-          
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-ink mb-6 leading-tight">
-            Your Company's
-            <span className="gradient-orange-purple bg-clip-text text-transparent"> Newsletter Hub</span>
+          <button onClick={() => navigate('/login')} className="btn-secondary header-control px-3.5">
+            Sign in
+          </button>
+        </div>
+      </nav>
+
+      <div className="app-container grid flex-1 items-center gap-8 py-8 sm:gap-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-20">
+        <div className="max-w-2xl text-center lg:text-left">
+          <div className="mb-4 inline-flex items-center rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-300 sm:mb-5 sm:px-3 sm:py-1.5 sm:text-sm">
+            Your workplace, in one place
+          </div>
+          <h1 className="text-3xl font-bold leading-[1.1] tracking-[-0.04em] text-ink sm:text-5xl lg:text-6xl">
+            Company updates that people actually read.
           </h1>
-          
-          <p className="text-lg sm:text-xl text-ink-secondary mb-8 max-w-2xl mx-auto lg:mx-0">
-            Stay up-to-date with the latest company news, product updates, and team achievements. 
-            Connect with colleagues and never miss important announcements.
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-ink-secondary sm:mt-6 sm:text-lg sm:leading-7 lg:mx-0">
+            Share important news, celebrate team wins, collect feedback, and keep everyone aligned through a simple internal newsletter hub.
           </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12">
-            <button 
-              onClick={() => navigate('/login')} 
-              className="bg-orange-500 hover:bg-orange-600 text-white flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold rounded-xl shadow-custom hover:shadow-lg transform hover:scale-105 transition-all duration-200"
-            >
-              Get Started
-              <ArrowRight size={20} />
+
+          <div className="mt-6 flex flex-col justify-center gap-2.5 sm:mt-8 sm:flex-row sm:gap-3 lg:justify-start">
+            <button onClick={() => navigate('/signup')} className="btn-primary px-5 py-2.5 text-sm sm:px-6 sm:py-3 sm:text-base">
+              Create an account
+              <ArrowRight className="h-4 w-4" />
             </button>
-            <button 
-              onClick={() => navigate('/login')} 
-              className="bg-surface border-2 border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white px-8 py-4 text-lg font-semibold rounded-xl shadow-custom hover:shadow-lg transform hover:scale-105 transition-all duration-200"
-            >
-              Sign In
+            <button onClick={() => navigate('/login')} className="btn-secondary px-5 py-2.5 text-sm sm:px-6 sm:py-3 sm:text-base">
+              Open newsletter
             </button>
           </div>
-          
-          <div className="grid grid-cols-3 gap-6 sm:gap-8">
-            <div className="text-center">
-              <div className="flex items-center justify-center mb-2">
-                <Users className="w-6 h-6 text-orange-500 mr-2" />
-                <span className="text-2xl sm:text-3xl font-bold text-ink">247</span>
+
+          <div className="mt-7 grid grid-cols-3 divide-x divide-line rounded-xl border border-line bg-surface p-3 shadow-custom sm:mt-10 sm:rounded-2xl sm:p-5">
+            {metrics.map(({ icon: Icon, value, label }) => (
+              <div key={label} className="px-2 text-center sm:px-4">
+                <Icon className="mx-auto mb-1.5 h-3.5 w-3.5 text-orange-500 sm:mb-2 sm:h-4 sm:w-4" />
+                <p className="text-lg font-bold text-ink sm:text-2xl">{value}</p>
+                <p className="mt-1 text-[11px] leading-4 text-ink-muted sm:text-xs">{label}</p>
               </div>
-              <span className="text-sm text-ink-secondary">Active Members</span>
-            </div>
-            <div className="text-center">
-              <div className="flex items-center justify-center mb-2">
-                <MessageCircle className="w-6 h-6 text-teal-500 mr-2" />
-                <span className="text-2xl sm:text-3xl font-bold text-ink">1.2K</span>
-              </div>
-              <span className="text-sm text-ink-secondary">Posts Shared</span>
-            </div>
-            <div className="text-center">
-              <div className="flex items-center justify-center mb-2">
-                <TrendingUp className="w-6 h-6 text-orange-500 mr-2" />
-                <span className="text-2xl sm:text-3xl font-bold text-ink">94%</span>
-              </div>
-              <span className="text-sm text-ink-secondary">Engagement</span>
-            </div>
+            ))}
           </div>
         </div>
-        
-        <div className="relative animate-slide-up">
-          <div className="relative z-10 space-y-4">
-            <div className="bg-surface border border-line p-6 rounded-xl shadow-custom transform rotate-2 hover:rotate-0 transition-transform duration-300">
-              <div className="flex items-center mb-4">
-                <div className="w-10 h-10 gradient-orange-purple rounded-full"></div>
-                <div className="ml-3">
-                  <div className="h-3 bg-surface-secondary rounded w-24 mb-1"></div>
-                  <div className="h-2 bg-surface-tertiary rounded w-16"></div>
+
+        <div className="relative mx-auto w-full max-w-xl">
+          <div className="absolute -inset-6 rounded-[2rem] bg-orange-100/70 blur-3xl dark:bg-orange-950/20" />
+          <div className="app-card relative overflow-hidden p-3 sm:p-6">
+            <div className="mb-3 flex items-center justify-between border-b border-line pb-3 sm:mb-5 sm:pb-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-600">Latest update</p>
+                <p className="mt-1 text-sm text-ink-muted">Company newsroom</p>
+              </div>
+              <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 dark:bg-green-950/40 dark:text-green-300">Live</span>
+            </div>
+
+            <div className="rounded-xl border border-line bg-surface-secondary p-3 sm:p-5">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-500 text-sm font-bold text-white">SC</div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-ink">Sarah Chen</p>
+                  <p className="text-xs text-ink-muted">Product team · 2 hours ago</p>
                 </div>
               </div>
-              <div className="space-y-2">
-                <div className="h-3 bg-surface-tertiary rounded w-full"></div>
-                <div className="h-3 bg-surface-tertiary rounded w-3/4"></div>
+              <h2 className="mt-4 text-lg font-bold tracking-tight text-ink sm:mt-5 sm:text-2xl">Q1 product roadmap and upcoming releases</h2>
+              <p className="mt-3 text-sm leading-6 text-ink-secondary">A clear overview of the priorities, milestones, and improvements the team is shipping next.</p>
+              <div className="mt-4 flex flex-wrap gap-2 sm:mt-5">
+                {['Roadmap', 'Product', 'Team update'].map((tag) => (
+                  <span key={tag} className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-secondary">{tag}</span>
+                ))}
               </div>
             </div>
-            
-            <div className="bg-surface border border-line p-6 rounded-xl shadow-custom transform -rotate-1 hover:rotate-0 transition-transform duration-300 ml-8">
-              <div className="flex items-center mb-4">
-                <div className="w-10 h-10 bg-teal-500 rounded-full"></div>
-                <div className="ml-3">
-                  <div className="h-3 bg-surface-secondary rounded w-20 mb-1"></div>
-                  <div className="h-2 bg-surface-tertiary rounded w-14"></div>
-                </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-line p-3 sm:p-4">
+                <p className="text-xs font-medium text-ink-muted">Weekly discussions</p>
+                <p className="mt-1.5 text-xl font-bold text-ink sm:mt-2 sm:text-2xl">89</p>
               </div>
-              <div className="space-y-2">
-                <div className="h-3 bg-surface-tertiary rounded w-full"></div>
-                <div className="h-3 bg-surface-tertiary rounded w-2/3"></div>
+              <div className="rounded-xl border border-line p-3 sm:p-4">
+                <p className="text-xs font-medium text-ink-muted">Newsletter views</p>
+                <p className="mt-1.5 text-xl font-bold text-ink sm:mt-2 sm:text-2xl">1,248</p>
               </div>
             </div>
-          </div>
-          
-          <div className="absolute -top-4 -right-4 w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center animate-bounce-gentle">
-            <MessageCircle size={24} className="text-orange-500" />
-          </div>
-          <div className="absolute -bottom-4 -left-4 w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center animate-bounce-gentle" style={{animationDelay: '1s'}}>
-            <TrendingUp size={24} className="text-teal-500" />
           </div>
         </div>
       </div>

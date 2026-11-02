@@ -9,6 +9,12 @@ export interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
+export interface StoredOfflineAction {
+  id: number;
+  timestamp: string;
+  [key: string]: unknown;
+}
+
 class PWAManager {
   private deferredPrompt: BeforeInstallPromptEvent | null = null;
   private isInstalled = false;
@@ -58,7 +64,7 @@ class PWAManager {
   }
 
   // Store data for offline sync
-  async storeOfflineAction(action: any): Promise<void> {
+  async storeOfflineAction(action: Record<string, unknown>): Promise<void> {
     const actions = this.getOfflineActions();
     actions.push({
       ...action,
@@ -68,9 +74,9 @@ class PWAManager {
     localStorage.setItem('offlineActions', JSON.stringify(actions));
   }
 
-  getOfflineActions(): any[] {
+  getOfflineActions(): StoredOfflineAction[] {
     try {
-      return JSON.parse(localStorage.getItem('offlineActions') || '[]');
+      return JSON.parse(localStorage.getItem('offlineActions') || '[]') as StoredOfflineAction[];
     } catch {
       return [];
     }

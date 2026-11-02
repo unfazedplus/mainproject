@@ -1,9 +1,8 @@
-import { User, Upload, X } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import type { NewPostData, AccountSettings } from "../../types/newsletter";
-import { ThemeToggle } from "../ThemeToggle";
 import { ImageUpload } from "./ImageUpload";
-import { Logo } from "../Logo";
 import ThemeWrapper from "../ThemeWrapper";
+import { ViewHeader } from "./ViewHeader";
 
 interface CreatePostViewProps {
   newPost: NewPostData;
@@ -24,32 +23,21 @@ export function CreatePostView({
 }: CreatePostViewProps) {
   return (
     <ThemeWrapper>
-      <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line shadow-custom">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <button onClick={() => setCurrentView("home")} className="flex items-center">
-                <Logo className="w-14 h-14" />
-              </button>
-              <div className="hidden sm:block w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
-              <span className="hidden sm:block text-lg font-semibold text-ink">Create New Post</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <ThemeToggle 
-                accountSettings={accountSettings} 
-                setAccountSettings={setAccountSettings}
-              />
-              <div className="w-8 h-8 gradient-orange-purple rounded-full flex items-center justify-center">
-                <User className="w-4 h-4 text-white" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <ViewHeader
+        title="Create Post"
+        onBack={() => setCurrentView("home")}
+        backLabel="Home"
+        accountSettings={accountSettings}
+        setAccountSettings={setAccountSettings}
+      />
 
-      <div className="max-w-3xl mx-auto px-4 py-8">
-        <div className="bg-surface border border-line rounded-xl p-8 shadow-custom">
-          <form onSubmit={handleCreatePost} className="space-y-6">
+      <main className="app-container-narrow app-page">
+        <div className="mb-5 sm:mb-7">
+          <h1 className="page-title">Create a newsletter post</h1>
+          <p className="page-description">Share a concise update with the rest of the company.</p>
+        </div>
+        <div className="app-card p-4 sm:p-8">
+          <form onSubmit={handleCreatePost} className="space-y-5 sm:space-y-6">
             <div>
               <label className="block text-sm font-medium text-ink mb-2">
                 Title *
@@ -58,7 +46,7 @@ export function CreatePostView({
                 type="text"
                 value={newPost.title}
                 onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                className="app-input px-4 py-3"
                 placeholder="Enter post title"
                 required
               />
@@ -71,7 +59,7 @@ export function CreatePostView({
               <select
                 value={newPost.category}
                 onChange={(e) => setNewPost({ ...newPost, category: e.target.value })}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                className="app-input px-4 py-3"
                 required
               >
                 <option value="Product Updates">Product Updates</option>
@@ -89,7 +77,7 @@ export function CreatePostView({
               <textarea
                 value={newPost.excerpt}
                 onChange={(e) => setNewPost({ ...newPost, excerpt: e.target.value })}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                className="app-input px-4 py-3"
                 placeholder="Write your post content here..."
                 rows={6}
                 required
@@ -104,7 +92,7 @@ export function CreatePostView({
                 type="text"
                 value={newPost.tags}
                 onChange={(e) => setNewPost({ ...newPost, tags: e.target.value })}
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
+                className="app-input px-4 py-3"
                 placeholder="news, update, feature (comma separated)"
               />
             </div>
@@ -124,14 +112,14 @@ export function CreatePostView({
               <button
                 type="button"
                 onClick={() => setCurrentView("home")}
-                className="flex items-center justify-center gap-2 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-xl font-medium transition-colors shadow-custom"
+                className="btn-secondary px-6 py-3"
               >
                 <X className="w-4 h-4" />
                 Cancel
               </button>
               <button 
                 type="submit" 
-                className="flex items-center justify-center gap-2 px-6 py-3 gradient-orange-purple hover:opacity-90 text-white rounded-xl font-medium transition-all duration-200 flex-1 shadow-custom transform hover:scale-105"
+                className="btn-primary flex-1 px-6 py-3"
               >
                 <Upload className="w-4 h-4" />
                 Publish Post
@@ -139,7 +127,7 @@ export function CreatePostView({
             </div>
           </form>
         </div>
-      </div>
+      </main>
     </ThemeWrapper>
   );
 }

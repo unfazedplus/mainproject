@@ -1,8 +1,8 @@
-import { Bell, Eye, EyeOff, Mail, Smartphone, Shield, ArrowLeft, Sun } from 'lucide-react';
+import { Bell, Eye, EyeOff, Mail, Smartphone, Shield, Sun } from 'lucide-react';
 import type { AccountSettings } from '../../types/newsletter';
 import { ThemeToggle } from '../ThemeToggle';
-import { Logo } from '../Logo';
 import ThemeWrapper from '../ThemeWrapper';
+import { ViewHeader } from './ViewHeader';
 
 interface AccountSettingsViewProps {
   setCurrentView: (view: 'login' | 'home' | 'article' | 'create' | 'profile' | 'edit-profile' | 'settings') => void;
@@ -49,33 +49,23 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
 
   return (
     <ThemeWrapper>
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-line shadow-custom">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <button onClick={() => setCurrentView('profile')} className="flex items-center">
-                <Logo className="w-14 h-14" />
-              </button>
-              <div className="hidden sm:block w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
-              <span className="hidden sm:block text-lg font-semibold text-ink">Account Settings</span>
-            </div>
-            <button 
-              onClick={() => setCurrentView('profile')} 
-              className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl transition-colors shadow-custom"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Profile
-            </button>
-          </div>
-        </div>
-      </header>
+      <ViewHeader
+        title="Account Settings"
+        onBack={() => setCurrentView('profile')}
+        backLabel="Profile"
+        accountSettings={accountSettings}
+        setAccountSettings={setAccountSettings}
+      />
 
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="space-y-8">
+      <main className="app-container-narrow app-page">
+        <div className="mb-5 sm:mb-7">
+          <h1 className="page-title">Account settings</h1>
+          <p className="page-description">Manage appearance, notifications, and privacy preferences.</p>
+        </div>
+        <div className="space-y-5">
           {/* Theme Settings */}
-          <div className="bg-surface border border-line rounded-xl p-6 shadow-custom">
-            <h3 className="text-xl font-semibold text-ink mb-6 flex items-center gap-2">
+          <div className="app-card p-4 sm:p-6">
+            <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-ink sm:mb-6 sm:text-xl">
               <Sun className="w-5 h-5 text-orange-500" />
               Appearance
             </h3>
@@ -92,12 +82,12 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
           </div>
 
           {/* Notification Settings */}
-          <div className="bg-surface border border-line rounded-xl p-6 shadow-custom">
-            <h3 className="text-xl font-semibold text-ink mb-6 flex items-center gap-2">
+          <div className="app-card p-4 sm:p-6">
+            <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-ink sm:mb-6 sm:text-xl">
               <Bell className="w-5 h-5 text-teal-500" />
               Notifications
             </h3>
-            <div className="space-y-6">
+            <div className="space-y-5 sm:space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Mail className="w-5 h-5 text-ink-muted" />
@@ -143,12 +133,12 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
           </div>
 
           {/* Privacy Settings */}
-          <div className="bg-surface border border-line rounded-xl p-6 shadow-custom">
-            <h3 className="text-xl font-semibold text-ink mb-6 flex items-center gap-2">
+          <div className="app-card p-4 sm:p-6">
+            <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-ink sm:mb-6 sm:text-xl">
               <Shield className="w-5 h-5 text-orange-500" />
               Privacy
             </h3>
-            <div className="space-y-6">
+            <div className="space-y-5 sm:space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Eye className="w-5 h-5 text-ink-muted" />
@@ -179,7 +169,7 @@ export function AccountSettingsView({ setCurrentView, accountSettings, setAccoun
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </ThemeWrapper>
   );
 }

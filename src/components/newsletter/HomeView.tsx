@@ -61,10 +61,10 @@ export function HomeView({
         
         <TipCharacter />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
+        <main className="app-container app-page flex-1">
           <StatsGrid stats={stats} />
 
-          <div className="flex gap-8">
+          <div className="flex items-start gap-6 xl:gap-8">
             <MainContent
               newsletters={newsletters}
               likedPosts={likedPosts}
@@ -78,7 +78,7 @@ export function HomeView({
 
             <Sidebar />
           </div>
-        </div>
+        </main>
         
         <Footer />
       </div>

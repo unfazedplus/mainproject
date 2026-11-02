@@ -2,7 +2,24 @@ import { supabase } from './supabase';
 import { formatNewsletterDate } from './dateFormatter';
 import type { Newsletter } from '../types/newsletter';
 
-function mapNewsletterRow(row: any): Newsletter {
+interface NewsletterRow {
+  id: string;
+  title: string;
+  author_name?: string | null;
+  author_role?: string | null;
+  created_at: string;
+  category?: string | null;
+  content: string;
+  likes?: number | null;
+  views?: number | null;
+  tags?: string[] | null;
+  image?: string | null;
+  images?: string[] | null;
+  published?: boolean;
+  author_id?: string;
+}
+
+function mapNewsletterRow(row: NewsletterRow): Newsletter {
   return {
     id: row.id,
     title: row.title,

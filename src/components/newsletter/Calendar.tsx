@@ -51,7 +51,7 @@ export function Calendar() {
     
     // Empty cells for days before the first day of the month
     for (let i = 0; i < firstDayWeekday; i++) {
-      days.push(<div key={`empty-${i}`} className="w-6 h-6 sm:w-8 sm:h-8"></div>);
+      days.push(<div key={`empty-${i}`} aria-hidden="true" />);
     }
     
     // Days of the month
@@ -59,14 +59,17 @@ export function Calendar() {
       days.push(
         <button
           key={day}
-          className={`w-6 h-6 sm:w-8 sm:h-8 text-xs sm:text-sm rounded-lg flex items-center justify-center transition-all duration-200 ${
+          type="button"
+          className={`flex aspect-square w-full items-center justify-center rounded-lg text-xs font-medium transition-colors sm:text-sm ${
             isToday(day) 
               ? 'bg-orange-500 text-white font-semibold' 
               : isSelected(day)
-              ? 'bg-purple-500 text-white font-semibold'
+              ? 'bg-orange-100 text-orange-700 ring-1 ring-inset ring-orange-300 dark:bg-orange-900/30 dark:text-orange-300'
               : 'hover:bg-surface-secondary text-ink'
           }`}
           onClick={() => selectDate(day)}
+          aria-label={`${monthNames[currentMonth]} ${day}, ${currentYear}`}
+          aria-pressed={isSelected(day)}
         >
           {day}
         </button>
@@ -77,29 +80,34 @@ export function Calendar() {
   };
 
   return (
-    <div className="bg-surface border border-line p-3 sm:p-6 rounded-lg sm:rounded-xl shadow-custom">
-      <div className="flex items-center justify-between mb-4">
+    <div className="app-panel w-full p-3 sm:p-5">
+      <div className="mb-4 flex items-center justify-between gap-2">
         <button 
-          className="p-1 sm:p-2 hover:bg-surface-secondary rounded-lg transition-colors duration-200"
+          type="button"
+          className="icon-button h-10 min-h-10 w-10 shrink-0 border-transparent"
           onClick={previousMonth}
+          aria-label="Previous month"
         >
-          <ChevronLeft className="w-3 h-3 sm:w-4 sm:h-4 text-ink-muted" />
+          <ChevronLeft className="h-4 w-4" />
         </button>
-        <h3 className="text-sm sm:text-lg font-semibold text-ink">
+        <h3 className="truncate text-sm font-semibold text-ink sm:text-base">
           {monthNames[currentMonth]} {currentYear}
         </h3>
         <button 
-          className="p-1 sm:p-2 hover:bg-surface-secondary rounded-lg transition-colors duration-200"
+          type="button"
+          className="icon-button h-10 min-h-10 w-10 shrink-0 border-transparent"
           onClick={nextMonth}
+          aria-label="Next month"
         >
-          <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4 text-ink-muted" />
+          <ChevronRight className="h-4 w-4" />
         </button>
       </div>
       
-      <div className="grid grid-cols-7 gap-1 mb-2">
+      <div className="mb-1 grid grid-cols-7 gap-1">
         {dayNames.map(day => (
-          <div key={day} className="w-6 h-6 sm:w-8 sm:h-8 text-xs font-medium text-ink-muted flex items-center justify-center">
-            {day}
+          <div key={day} className="flex aspect-square items-center justify-center text-[10px] font-semibold uppercase text-ink-muted sm:text-xs">
+            <span className="sm:hidden">{day.charAt(0)}</span>
+            <span className="hidden sm:inline">{day}</span>
           </div>
         ))}
       </div>

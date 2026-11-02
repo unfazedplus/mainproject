@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Header } from './Header';
-import { Star, Send, ArrowLeft } from 'lucide-react';
+import { Star, Send } from 'lucide-react';
 import ThemeWrapper from '../ThemeWrapper';
 import { supabase } from '../../utils/supabase';
 import type { AccountSettings } from '../../types/newsletter';
+import { ViewHeader } from './ViewHeader';
 
 interface FeedbackData {
   name: string;
@@ -77,9 +77,9 @@ export function FeedbackView({
     return (
       <ThemeWrapper>
         <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-6xl mb-4">✨</div>
-            <h2 className="text-2xl font-bold text-ink mb-2">Thank You!</h2>
+          <div className="px-4 text-center">
+            <div className="mb-3 text-5xl sm:mb-4 sm:text-6xl">✨</div>
+            <h2 className="mb-2 text-xl font-bold text-ink sm:text-2xl">Thank You!</h2>
             <p className="text-ink-secondary">Your feedback has been submitted successfully.</p>
           </div>
         </div>
@@ -89,38 +89,30 @@ export function FeedbackView({
 
   return (
     <ThemeWrapper>
-      <Header
-        showProfile={false}
-        setShowProfile={() => {}}
+      <ViewHeader
+        title="Feedback"
+        onBack={() => setCurrentView('home')}
+        backLabel="Home"
         accountSettings={accountSettings}
         setAccountSettings={setAccountSettings}
-        searchQuery=""
-        setSearchQuery={() => {}}
-        showSearch={false}
       />
 
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="mb-8">
-          <button
-            className="mb-4 p-2 sm:p-2.5 rounded-xl bg-surface-secondary hover:bg-orange-100 dark:hover:bg-orange-900/30 text-ink-secondary hover:text-orange-500 transition-all duration-200 shadow-custom" aria-label="Back to Home"
-            onClick={() => setCurrentView('home')}
-          >
-            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-          </button>
-          <h1 className="text-3xl font-bold text-ink mb-2">Share Your Thoughts</h1>
-          <p className="text-ink-secondary">We value your feedback to improve our services</p>
+      <main className="app-container-narrow app-page">
+        <div className="mb-5 sm:mb-7">
+          <h1 className="page-title">Share your thoughts</h1>
+          <p className="page-description">Your feedback helps improve the newsletter experience for everyone.</p>
         </div>
 
-        <div className="bg-surface border border-line rounded-xl p-8 shadow-custom">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid md:grid-cols-2 gap-6">
+        <div className="app-card p-4 sm:p-8">
+          <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
+            <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
               <div>
                 <label className="block text-sm font-medium text-ink mb-2">
                   Name *
                 </label>
                 <input
                   type="text"
-                  className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                  className="app-input px-4 py-3"
                   placeholder="Your name"
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
@@ -134,7 +126,7 @@ export function FeedbackView({
                 </label>
                 <input
                   type="email"
-                  className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                  className="app-input px-4 py-3"
                   placeholder="your.email@company.com"
                   value={formData.email}
                   onChange={(e) => setFormData({...formData, email: e.target.value})}
@@ -157,7 +149,7 @@ export function FeedbackView({
                     }`}
                     onClick={() => setFormData({...formData, rating: star})}
                   >
-                    <Star className="w-8 h-8" fill={star <= formData.rating ? 'currentColor' : 'none'} />
+                    <Star className="h-7 w-7 sm:h-8 sm:w-8" fill={star <= formData.rating ? 'currentColor' : 'none'} />
                   </button>
                 ))}
                 {formData.rating > 0 && (
@@ -173,7 +165,7 @@ export function FeedbackView({
                 Category *
               </label>
               <select
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                className="app-input px-4 py-3"
                 value={formData.category}
                 onChange={(e) => setFormData({...formData, category: e.target.value as FeedbackData['category']})}
                 required
@@ -190,7 +182,7 @@ export function FeedbackView({
                 Tell us more about your experience
               </label>
               <textarea
-                className="w-full px-4 py-3 border border-line rounded-xl bg-surface-secondary text-ink focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200"
+                className="app-input px-4 py-3"
                 rows={4}
                 placeholder="Please share your thoughts, suggestions, or issues..."
                 value={formData.comment}
@@ -201,14 +193,14 @@ export function FeedbackView({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full flex items-center justify-center gap-2 px-6 py-3 gradient-orange-purple hover:opacity-90 text-white rounded-xl font-medium transition-all duration-200 shadow-custom transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary w-full px-6 py-3 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Send className="w-4 h-4" />
               {submitting ? 'Submitting...' : 'Submit Feedback'}
             </button>
           </form>
         </div>
-      </div>
+      </main>
     </ThemeWrapper>
   );
 }

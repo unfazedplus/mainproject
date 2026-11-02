@@ -28,10 +28,13 @@ export function MainContent({
   );
   
   return (
-    <div className="flex-1">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Latest Updates</h1>
-        <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg transition-colors duration-200">
+    <div className="min-w-0 flex-1">
+      <div className="mb-4 flex items-end justify-between gap-3 sm:mb-5 sm:gap-4">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-ink sm:text-3xl">Latest updates</h1>
+          <p className="mt-1 text-xs text-ink-secondary sm:text-sm">News and announcements from across the company.</p>
+        </div>
+        <button className="btn-secondary shrink-0 px-3 text-sm sm:px-4">
           <Filter className="w-4 h-4" />
           <span className="hidden sm:inline">Filter</span>
         </button>
@@ -48,7 +51,7 @@ export function MainContent({
         </div>
       )}
 
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-5">
         {filteredNewsletters.map((newsletter, index) => (
           <div key={newsletter.id} className="animate-fade-in" style={{animationDelay: `${index * 0.1}s`}}>
             <NewsletterCard
@@ -62,6 +65,12 @@ export function MainContent({
             />
           </div>
         ))}
+        {filteredNewsletters.length === 0 && !searchQuery && (
+          <div className="app-card px-4 py-8 text-center sm:px-6 sm:py-12">
+            <h2 className="font-semibold text-ink">No newsletter posts yet</h2>
+            <p className="mt-2 text-sm text-ink-secondary">Create the first update to get the conversation started.</p>
+          </div>
+        )}
       </div>
     </div>
   );

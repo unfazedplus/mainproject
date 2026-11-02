@@ -26,11 +26,11 @@ export function ThemeToggle({ accountSettings, setAccountSettings, className = '
   }, [accountSettings.theme]);
 
   const sizeClasses = compact
-    ? 'p-1 sm:p-2 rounded-lg sm:rounded-xl'
+    ? 'header-icon-control'
     : 'gap-2 px-4 py-2 rounded-xl';
 
   const iconSize = compact ? 16 : 18;
-  const iconResponsiveClass = compact ? 'w-4 h-4 sm:w-5 sm:h-5' : '';
+  const iconResponsiveClass = compact ? 'h-4 w-4' : '';
 
   return (
     <button

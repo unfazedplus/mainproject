@@ -139,25 +139,27 @@ export function ImageUpload({ images, onImagesChange, maxImages = 5 }: ImageUplo
     fileInputRef.current?.click();
   };
 
-   return (
+  return (
     <div className="space-y-4">
-      <div
-        className={`border-2 border-dashed rounded-lg p-8 text-center transition-all duration-200 ${
+      <button
+        type="button"
+        className={`w-full rounded-xl border-2 border-dashed p-4 text-center transition-colors sm:p-8 ${
           isUploading
-            ? 'border-orange-300 bg-orange-50 dark:bg-orange-900/10 cursor-wait'
+            ? 'cursor-wait border-orange-300 bg-orange-50 dark:bg-orange-900/10'
             : isDragging
-            ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/20 cursor-pointer'
+            ? 'cursor-pointer border-orange-500 bg-orange-50 dark:bg-orange-900/20'
             : images.length >= maxImages
-            ? 'border-line bg-surface-secondary cursor-not-allowed'
-            : 'border-line hover:border-orange-400 hover:bg-surface-secondary cursor-pointer'
+            ? 'cursor-not-allowed border-line bg-surface-secondary'
+            : 'cursor-pointer border-line hover:border-orange-400 hover:bg-surface-secondary'
         }`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={images.length < maxImages && !isUploading ? openFileDialog : undefined}
+        disabled={images.length >= maxImages || isUploading}
       >
         <div className="flex flex-col items-center gap-3">
-          <div className={`p-3 rounded-full ${
+          <div className={`rounded-full p-3 ${
             images.length >= maxImages
               ? 'bg-surface-tertiary'
               : 'bg-orange-100 dark:bg-orange-900/30'
@@ -181,7 +183,7 @@ export function ImageUpload({ images, onImagesChange, maxImages = 5 }: ImageUplo
                 : 'Drag & drop images here or click to select'
               }
             </p>
-            <p className="text-sm text-ink-secondary mt-1">
+            <p className="mt-1 text-sm text-ink-secondary">
               {images.length >= maxImages
                 ? `${images.length}/${maxImages} images uploaded`
                 : `PNG, JPG, GIF up to 10MB (${images.length}/${maxImages})`
@@ -189,10 +191,10 @@ export function ImageUpload({ images, onImagesChange, maxImages = 5 }: ImageUplo
             </p>
           </div>
         </div>
-      </div>
+      </button>
 
       {uploadError && (
-        <p className="text-red-500 text-sm">{uploadError}</p>
+        <p className="text-sm text-red-600" role="alert">{uploadError}</p>
       )}
 
       <input
@@ -212,10 +214,10 @@ export function ImageUpload({ images, onImagesChange, maxImages = 5 }: ImageUplo
               Uploaded Images ({images.length})
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
             {images.map((image, index) => (
               <div key={index} className="relative group">
-                <div className="aspect-square bg-surface-secondary rounded-lg overflow-hidden border border-line">
+                <div className="aspect-square overflow-hidden rounded-xl border border-line bg-surface-secondary">
                   <img
                     src={image}
                     alt={`Upload ${index + 1}`}
@@ -224,13 +226,14 @@ export function ImageUpload({ images, onImagesChange, maxImages = 5 }: ImageUplo
                 </div>
                 <button
                   type="button"
-                  className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+                  className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-red-600 text-white shadow-lg transition-colors hover:bg-red-700 sm:-right-2 sm:-top-2 sm:h-8 sm:w-8 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                   onClick={(e) => {
                     e.stopPropagation();
                     removeImage(index);
                   }}
+                  aria-label={`Remove image ${index + 1}`}
                 >
-                  <X className="w-3 h-3" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             ))}
