@@ -7,6 +7,7 @@ A responsive internal newsletter application for publishing company updates, dis
 - Supabase email/password authentication and protected application routes
 - Newsletter publishing with image uploads, categories, tags, and author-only editing or deletion
 - Persistent likes, bookmarks, and comments
+- Live platform statistics and persistent per-session article view counts
 - User profiles, account preferences, feedback, surveys, and task management
 - Responsive light/dark interface with PWA installation and offline support
 - Toast notifications, loading states, and accessible confirmation dialogs
@@ -35,16 +36,17 @@ A responsive internal newsletter application for publishing company updates, dis
 
 3. Add the Supabase project URL and anon or publishable key to `.env`.
 
-4. Apply the database migration before testing comments or synchronized bookmarks:
+4. Apply the database migrations before testing synchronized engagement and statistics:
 
    ```sh
    supabase db push
    ```
 
-   If the Supabase CLI is not configured, open the Supabase SQL editor and run:
+   If the Supabase CLI is not configured, open the Supabase SQL editor and run these files in order:
 
    ```text
    supabase/migrations/20261102090000_engagement_persistence_and_rls.sql
+   supabase/migrations/20261102130000_platform_statistics_and_views.sql
    ```
 
 5. Start the development server:
@@ -79,7 +81,7 @@ The consolidated migration creates or configures:
 
 Row Level Security restricts private records to their owner. Published newsletters are readable publicly, while authenticated users can manage their own posts, reactions, bookmarks, comments, tasks, feedback, and profile.
 
-The migration also adds useful indexes, `updated_at` triggers, automatic profile creation, and newsletter like-count synchronization.
+The migrations also add useful indexes, `updated_at` triggers, automatic profile creation, newsletter like-count synchronization, aggregate platform statistics, and atomic article view counting.
 
 Until the migration is applied, bookmarks fall back to local device storage and comments remain unavailable. Apply the migration before deploying the updated frontend.
 

@@ -1,15 +1,20 @@
 import { ArrowRight, MessageCircle, TrendingUp, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import type { PlatformStats } from '../../types/newsletter';
+import { formatMetric } from '../../utils/statistics';
 import { Logo } from '../Logo';
 
-const metrics = [
-  { icon: Users, value: '247', label: 'Active members' },
-  { icon: MessageCircle, value: '1.2K', label: 'Posts shared' },
-  { icon: TrendingUp, value: '94%', label: 'Engagement' },
-];
+interface HeroProps {
+  stats: PlatformStats;
+}
 
-export function Hero() {
+export function Hero({ stats }: HeroProps) {
   const navigate = useNavigate();
+  const metrics = [
+    { icon: Users, value: formatMetric(stats.activeStaff), label: 'Staff members' },
+    { icon: MessageCircle, value: formatMetric(stats.publishedPosts), label: 'Posts shared' },
+    { icon: TrendingUp, value: `${stats.engagementRate}%`, label: 'Engagement' },
+  ];
 
   return (
     <section className="flex flex-1 flex-col bg-surface-secondary">
@@ -88,12 +93,12 @@ export function Hero() {
 
             <div className="mt-4 grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-line p-3 sm:p-4">
-                <p className="text-xs font-medium text-ink-muted">Weekly discussions</p>
-                <p className="mt-1.5 text-xl font-bold text-ink sm:mt-2 sm:text-2xl">89</p>
+                <p className="text-xs font-medium text-ink-muted">Team discussions</p>
+                <p className="mt-1.5 text-xl font-bold text-ink sm:mt-2 sm:text-2xl">{formatMetric(stats.discussions)}</p>
               </div>
               <div className="rounded-xl border border-line p-3 sm:p-4">
                 <p className="text-xs font-medium text-ink-muted">Newsletter views</p>
-                <p className="mt-1.5 text-xl font-bold text-ink sm:mt-2 sm:text-2xl">1,248</p>
+                <p className="mt-1.5 text-xl font-bold text-ink sm:mt-2 sm:text-2xl">{formatMetric(stats.newsletterViews)}</p>
               </div>
             </div>
           </div>

@@ -20,6 +20,7 @@ import { ViewHeader } from './ViewHeader';
 interface ProfileViewProps {
   setCurrentView: (view: 'login' | 'home' | 'article' | 'create' | 'profile' | 'edit-profile' | 'settings') => void;
   userProfile: UserProfile;
+  currentUserId: string | null;
   bookmarkedPosts: Set<string>;
   newsletters: Newsletter[];
   viewArticle: (articleId: string) => void;
@@ -31,6 +32,7 @@ interface ProfileViewProps {
 export function ProfileView({
   setCurrentView,
   userProfile,
+  currentUserId,
   bookmarkedPosts,
   newsletters,
   viewArticle,
@@ -40,6 +42,13 @@ export function ProfileView({
 }: ProfileViewProps) {
   const [showPhotoModal, setShowPhotoModal] = useState(false);
   const bookmarkedNewsletters = newsletters.filter((newsletter) => bookmarkedPosts.has(newsletter.id));
+  const authoredPosts = newsletters.filter((newsletter) => newsletter.authorId === currentUserId).length;
+  const authoredComments = newsletters.reduce(
+    (total, newsletter) => total + (newsletter.commentsList || []).filter(
+      (comment) => comment.userId === currentUserId,
+    ).length,
+    0,
+  );
 
   return (
     <ThemeWrapper>
@@ -126,8 +135,8 @@ export function ProfileView({
             <h2 className="text-lg font-semibold text-ink">Activity</h2>
             <div className="mt-5 grid grid-cols-3 divide-x divide-line rounded-xl border border-line bg-surface-secondary py-5">
               {[
-                ['5', 'Posts'],
-                ['24', 'Comments'],
+                [String(authoredPosts), 'Posts'],
+                [String(authoredComments), 'Comments'],
                 [String(bookmarkedPosts.size), 'Saved'],
               ].map(([value, label]) => (
                 <div key={label} className="px-2 text-center">

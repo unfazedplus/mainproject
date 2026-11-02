@@ -19,12 +19,40 @@ interface NewsletterRow {
   author_id?: string;
 }
 
+const viewedNewsletterIds = new Set<string>();
+
 export interface NewsletterContentInput {
   title: string;
   content: string;
   category: string;
   tags: string[];
   images: string[];
+}
+
+function getSessionMarker(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function setSessionMarker(key: string, value: string): boolean {
+  try {
+    sessionStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function removeSessionMarker(key: string): boolean {
+  try {
+    sessionStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function mapNewsletterRow(row: NewsletterRow): Newsletter {
@@ -132,4 +160,27 @@ export async function deleteNewsletter(newsletterId: string): Promise<boolean> {
   }
 
   return (data || []).length === 1;
+}
+
+export async function incrementNewsletterViews(newsletterId: string): Promise<number | null> {
+  const sessionKey = `viewed-newsletter:${newsletterId}`;
+
+  if (viewedNewsletterIds.has(newsletterId) || getSessionMarker(sessionKey)) return null;
+  viewedNewsletterIds.add(newsletterId);
+  setSessionMarker(sessionKey, 'pending');
+
+  const { data, error } = await supabase.rpc('increment_newsletter_views', {
+    target_newsletter_id: newsletterId,
+  });
+
+  if (error) {
+    viewedNewsletterIds.delete(newsletterId);
+    removeSessionMarker(sessionKey);
+    throw new Error(`Could not record this article view: ${error.message}`);
+  }
+
+  setSessionMarker(sessionKey, 'recorded');
+
+  const updatedViews = Number(data);
+  return Number.isFinite(updatedViews) ? updatedViews : null;
 }

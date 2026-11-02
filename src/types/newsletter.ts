@@ -35,6 +35,14 @@ export interface StatItem {
   change: string;
 }
 
+export interface PlatformStats {
+  activeStaff: number;
+  newsletterViews: number;
+  discussions: number;
+  engagementRate: number;
+  publishedPosts: number;
+}
+
 export interface NewPostData {
   title: string;
   category: string;

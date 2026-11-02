@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { Routes, Route, useNavigate, useParams } from "react-router-dom";
 import * as storage from "../utils/storage";
 import { supabase } from "../utils/supabase";
@@ -6,8 +6,10 @@ import {
   createNewsletter,
   deleteNewsletter,
   fetchNewsletters,
+  incrementNewsletterViews,
   updateNewsletter,
 } from "../utils/newsletters";
+import { EMPTY_PLATFORM_STATS, fetchPlatformStats, formatMetric } from "../utils/statistics";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { auth } from "../utils/auth";
 import {
@@ -41,6 +43,7 @@ import type {
   NewPostData,
   UserProfile,
   AccountSettings,
+  PlatformStats,
 } from "../types/newsletter";
 import { Users, Eye, MessageCircle, TrendingUp } from "lucide-react";
 
@@ -62,6 +65,7 @@ interface ArticleViewWrapperProps {
   handleDeletePost: (postId: string) => Promise<boolean>;
   isDeletingPost: boolean;
   handleShare: (newsletter: Newsletter) => Promise<void>;
+  recordArticleView: (postId: string) => Promise<void>;
   accountSettings: AccountSettings;
   setAccountSettings: (settings: AccountSettings) => void;
 }
@@ -142,11 +146,17 @@ function ArticleViewWrapper({
   handleDeletePost,
   isDeletingPost,
   handleShare,
+  recordArticleView,
   accountSettings,
   setAccountSettings,
 }: ArticleViewWrapperProps) {
   const { id } = useParams<{ id: string }>();
   const article = newsletters.find((newsletter) => newsletter.id === id);
+
+  useEffect(() => {
+    if (!isDataLoaded || !article) return;
+    void recordArticleView(article.id);
+  }, [article, isDataLoaded, recordArticleView]);
 
   if (!isDataLoaded) {
     return <div className="min-h-screen flex items-center justify-center text-ink-secondary">Loading article...</div>;
@@ -325,6 +335,26 @@ export default function NewsletterPlatform() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isUpdatingPost, setIsUpdatingPost] = useState(false);
   const [isDeletingPost, setIsDeletingPost] = useState(false);
+  const [platformStats, setPlatformStats] = useState<PlatformStats>(EMPTY_PLATFORM_STATS);
+
+  const refreshPlatformStats = useCallback(async () => {
+    const updatedStats = await fetchPlatformStats();
+    if (updatedStats) setPlatformStats(updatedStats);
+  }, []);
+
+  const recordArticleView = useCallback(async (postId: string) => {
+    try {
+      const updatedViews = await incrementNewsletterViews(postId);
+      if (updatedViews === null) return;
+
+      setNewsletters((current) => current.map((newsletter) => (
+        newsletter.id === postId ? { ...newsletter, views: updatedViews } : newsletter
+      )));
+      await refreshPlatformStats();
+    } catch (error) {
+      console.warn('Article view was not recorded:', error);
+    }
+  }, [refreshPlatformStats]);
 
   const handleViewChange = (view: string) => {
     navigate(`/${view === "home" ? "" : view}`);
@@ -352,7 +382,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     const initializeData = async () => {
       try {
         // Load all data from storage
-        const [liked, cachedBookmarks, login, signup, newslettersData, profile, settings, search, authResult] = await Promise.all([
+        const [liked, cachedBookmarks, login, signup, newslettersData, profile, settings, search, authResult, statsData] = await Promise.all([
           fetchLikedPostsForUser(),
           storage.getBookmarkedPosts(new Set()),
           storage.getLoginData({ email: "", password: "" }),
@@ -380,6 +410,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
           }),
           storage.getSearchQuery(""),
           supabase.auth.getUser(),
+          fetchPlatformStats(),
         ]);
         const engagement = await loadEngagementForNewsletters(newslettersData, cachedBookmarks);
 
@@ -393,6 +424,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         setAccountSettings(settings);
         setSearchQuery(search);
         setCurrentUserId(authResult.data.user?.id || null);
+        if (statsData) setPlatformStats(statsData);
       } catch (error) {
         console.error("Failed to load data from storage:", error);
         showToast('Some saved data could not be loaded. You can continue using the app.', 'warning');
@@ -484,6 +516,8 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       setLikedPosts(newLiked);
       setNewsletters(newsletters.map(n => n.id === postId ? { ...n, likes: n.likes + 1 } : n));
     }
+
+    void refreshPlatformStats();
   };
 
   const handleLogout = async () => {
@@ -519,6 +553,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         else next.delete(postId);
         return next;
       });
+      void refreshPlatformStats();
       showToast(shouldBookmark ? 'Post saved.' : 'Post removed from saved items.', 'success');
     } catch (error) {
       console.error('Failed to persist bookmark:', error);
@@ -587,6 +622,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
           }),
         ]);
         setAccountSettings(settings);
+        void refreshPlatformStats();
         navigate('/');
         showToast('Welcome back.', 'success');
       } else {
@@ -620,6 +656,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         });
 
         showToast(result.message, 'success', 6000);
+        void refreshPlatformStats();
 
         if (result.message.includes('check your email')) {
           navigate('/login');
@@ -704,6 +741,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         images: [],
       });
       navigate("/");
+      void refreshPlatformStats();
       showToast('Post published successfully.', 'success');
     } catch (error) {
       console.error("Error creating post:", error);
@@ -785,6 +823,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         return next;
       });
       navigate('/');
+      void refreshPlatformStats();
       showToast('Post deleted.', 'success');
       return true;
     } catch (error) {
@@ -808,6 +847,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         return { ...newsletter, comments: commentsList.length, commentsList };
       }));
       setNewComment("");
+      void refreshPlatformStats();
       showToast('Comment posted.', 'success');
     } catch (error) {
       console.error('Failed to post comment:', error);
@@ -828,6 +868,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         const commentsList = newsletter.commentsList.filter((comment) => comment.id !== commentId);
         return { ...newsletter, comments: commentsList.length, commentsList };
       }));
+      void refreshPlatformStats();
       showToast('Comment deleted.', 'success');
     } catch (error) {
       console.error('Failed to delete comment:', error);
@@ -871,10 +912,10 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
   };
 
   const stats: StatItem[] = [
-    { icon: Users, label: "Active Staff", value: "247", change: "+12%" },
-    { icon: Eye, label: "Newsletter Views", value: "1.2K", change: "+8%" },
-    { icon: MessageCircle, label: "Discussions", value: "89", change: "+23%" },
-    { icon: TrendingUp, label: "Engagement", value: "94%", change: "+5%" },
+    { icon: Users, label: "Staff Members", value: formatMetric(platformStats.activeStaff), change: "Live" },
+    { icon: Eye, label: "Newsletter Views", value: formatMetric(platformStats.newsletterViews), change: "Live" },
+    { icon: MessageCircle, label: "Discussions", value: formatMetric(platformStats.discussions), change: "Live" },
+    { icon: TrendingUp, label: "Engagement", value: `${platformStats.engagementRate}%`, change: "Live" },
   ];
 
   const commonProps = {
@@ -909,7 +950,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       />
       <Route
         path="/landing"
-        element={<LandingView />}
+        element={<LandingView stats={platformStats} />}
       />
       <Route
         path="/login"
@@ -962,6 +1003,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
             <ProfileView
               setCurrentView={handleViewChange}
               userProfile={userProfile}
+              currentUserId={currentUserId}
               bookmarkedPosts={bookmarkedPosts}
               newsletters={newsletters}
               viewArticle={viewArticle}
@@ -1048,6 +1090,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
               handleDeletePost={handleDeletePost}
               isDeletingPost={isDeletingPost}
               handleShare={handleShare}
+              recordArticleView={recordArticleView}
               accountSettings={accountSettings}
               setAccountSettings={setAccountSettings}
             />
