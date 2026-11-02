@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect } from "react";
+import { lazy, Suspense, useCallback, useState, useEffect } from "react";
 import { Routes, Route, useNavigate, useParams } from "react-router-dom";
 import * as storage from "../utils/storage";
 import { supabase } from "../utils/supabase";
@@ -20,19 +20,6 @@ import {
   fetchCommentsForNewsletters,
   setPostBookmark,
 } from "../utils/engagement";
-import { LandingView } from "./newsletter/LandingView";
-import { LoginView } from "./newsletter/LoginView";
-import { SignupView } from "./newsletter/SignupView";
-import { PostEditorView } from "./newsletter/PostEditorView";
-import { ArticleView } from "./newsletter/ArticleView";
-import { HomeView } from "./newsletter/HomeView";
-import { ProfileView } from "./newsletter/ProfileView";
-import { EditProfileView } from "./newsletter/EditProfileView";
-import { AccountSettingsView } from "./newsletter/AccountSettingsView";
-import { FeedbackView } from "./newsletter/FeedbackView";
-import { TaskManagerView } from "./newsletter/TaskManagerView";
-import { SurveyView } from "./newsletter/SurveyView"
-import { ResetPasswordView } from "./newsletter/ResetPasswordView";
 import { useToast } from "../hooks/useToast";
 import "../styles/tailwindcss.css";
 import "../styles/pwa.css";
@@ -45,7 +32,32 @@ import type {
   AccountSettings,
   PlatformStats,
 } from "../types/newsletter";
-import { Users, Eye, MessageCircle, TrendingUp } from "lucide-react";
+import { Users, Eye, Loader2, MessageCircle, TrendingUp } from "lucide-react";
+
+const LandingView = lazy(() => import("./newsletter/LandingView").then((module) => ({ default: module.LandingView })));
+const LoginView = lazy(() => import("./newsletter/LoginView").then((module) => ({ default: module.LoginView })));
+const SignupView = lazy(() => import("./newsletter/SignupView").then((module) => ({ default: module.SignupView })));
+const PostEditorView = lazy(() => import("./newsletter/PostEditorView").then((module) => ({ default: module.PostEditorView })));
+const ArticleView = lazy(() => import("./newsletter/ArticleView").then((module) => ({ default: module.ArticleView })));
+const HomeView = lazy(() => import("./newsletter/HomeView").then((module) => ({ default: module.HomeView })));
+const ProfileView = lazy(() => import("./newsletter/ProfileView").then((module) => ({ default: module.ProfileView })));
+const EditProfileView = lazy(() => import("./newsletter/EditProfileView").then((module) => ({ default: module.EditProfileView })));
+const AccountSettingsView = lazy(() => import("./newsletter/AccountSettingsView").then((module) => ({ default: module.AccountSettingsView })));
+const FeedbackView = lazy(() => import("./newsletter/FeedbackView").then((module) => ({ default: module.FeedbackView })));
+const TaskManagerView = lazy(() => import("./newsletter/TaskManagerView").then((module) => ({ default: module.TaskManagerView })));
+const SurveyView = lazy(() => import("./newsletter/SurveyView").then((module) => ({ default: module.SurveyView })));
+const ResetPasswordView = lazy(() => import("./newsletter/ResetPasswordView").then((module) => ({ default: module.ResetPasswordView })));
+
+function RouteLoading() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-surface-secondary p-4" role="status">
+      <div className="app-card flex items-center gap-3 px-5 py-4 text-sm font-medium text-ink-secondary">
+        <Loader2 className="h-5 w-5 animate-spin text-orange-500" />
+        Loading view...
+      </div>
+    </div>
+  );
+}
 
 interface ArticleViewWrapperProps {
   newsletters: Newsletter[];
@@ -934,7 +946,8 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
   };
 
   return (
-    <Routes>
+    <Suspense fallback={<RouteLoading />}>
+      <Routes>
       <Route
         path="/"
         element={
@@ -1130,6 +1143,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         }
       />
       
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }
