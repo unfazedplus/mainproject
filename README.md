@@ -63,6 +63,8 @@ The application uses port `3001` by default.
 npm run dev             # Start Vite development mode
 npm run build           # Type-check and create a production build
 npm run lint            # Run ESLint
+npm test                # Run the automated test suite once
+npm run test:watch      # Run tests in watch mode
 npm run preview         # Preview the production build
 npm run check:supabase  # Verify that the configured Supabase project responds
 ```
