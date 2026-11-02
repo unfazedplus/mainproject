@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import {
   Bookmark,
   Eye,
   Heart,
   Loader2,
   MessageCircle,
+  Pencil,
   Send,
   Share2,
   Trash2,
@@ -11,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { AccountSettings, Newsletter } from '../../types/newsletter';
+import { ConfirmDialog } from '../ConfirmDialog';
 import ThemeWrapper from '../ThemeWrapper';
 import { ViewHeader } from './ViewHeader';
 
@@ -27,7 +30,10 @@ interface ArticleViewProps {
   isBookmarkSaving: boolean;
   isSubmittingComment: boolean;
   deletingCommentId: string | null;
-  setCurrentView: (view: 'login' | 'home' | 'article' | 'create') => void;
+  canManageArticle: boolean;
+  onDeleteArticle: (postId: string) => Promise<boolean>;
+  isDeletingArticle: boolean;
+  onShare: (newsletter: Newsletter) => Promise<void>;
   accountSettings: AccountSettings;
   setAccountSettings: (settings: AccountSettings) => void;
 }
@@ -45,10 +51,25 @@ export function ArticleView({
   isBookmarkSaving,
   isSubmittingComment,
   deletingCommentId,
+  canManageArticle,
+  onDeleteArticle,
+  isDeletingArticle,
+  onShare,
   accountSettings,
   setAccountSettings,
 }: ArticleViewProps) {
   const navigate = useNavigate();
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const articleImages = article.images && article.images.length > 0
+    ? article.images
+    : article.image && !article.image.includes('/api/placeholder')
+      ? [article.image]
+      : [];
+
+  const confirmDeleteArticle = async () => {
+    const deleted = await onDeleteArticle(article.id);
+    if (deleted) setShowDeleteConfirmation(false);
+  };
 
   return (
     <ThemeWrapper>
@@ -63,17 +84,36 @@ export function ArticleView({
       <main className="app-container-narrow app-page">
         <article className="app-card overflow-hidden p-4 sm:p-8 lg:p-10">
           <header className="border-b border-line pb-5 sm:pb-7">
-            <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
-              {article.category}
-            </span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
+                {article.category}
+              </span>
+              {canManageArticle && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className="btn-secondary min-h-9 px-3 text-sm"
+                    onClick={() => navigate(`/article/${article.id}/edit`)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-flex min-h-9 items-center justify-center gap-2 rounded-xl border border-red-200 px-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/30"
+                    onClick={() => setShowDeleteConfirmation(true)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Delete
+                  </button>
+                </div>
+              )}
+            </div>
             <h1 className="mt-3 text-[1.375rem] font-bold leading-tight tracking-tight text-ink sm:mt-4 sm:text-4xl">
               {article.title}
             </h1>
-            <p className="mt-3 text-base leading-7 text-ink-secondary sm:mt-4 sm:text-xl sm:leading-8">
-              {article.excerpt}
-            </p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-ink-secondary sm:mt-6 sm:gap-x-4 sm:gap-y-3 sm:text-sm">
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-ink-secondary sm:gap-x-4 sm:gap-y-3 sm:text-sm">
               <div className="flex min-w-0 items-center gap-2">
                 <span className="gradient-orange-purple flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
                   <User className="h-4 w-4 text-white" />
@@ -91,27 +131,31 @@ export function ArticleView({
             </div>
           </header>
 
-          <div className="space-y-5 py-5 text-sm leading-6 text-ink-secondary sm:space-y-6 sm:py-7 sm:text-lg sm:leading-8">
-            <p>
-              Our product team has been working tirelessly to bring you the most innovative features that will
-              improve how our customers discover and purchase quality products. The upcoming quarter promises to
-              be our most exciting yet.
-            </p>
-            <section>
-              <h2 className="text-lg font-bold text-ink sm:text-2xl">Key highlights</h2>
-              <ul className="mt-4 space-y-3">
-                {[
-                  'AI-powered product recommendations based on customer behavior',
-                  'Enhanced vendor dashboard with real-time analytics',
-                  'Mobile app redesign for an improved user experience',
-                ].map((highlight) => (
-                  <li key={highlight} className="flex items-start gap-3">
-                    <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-orange-500" />
-                    <span>{highlight}</span>
-                  </li>
+          <div className="space-y-5 py-5 sm:space-y-6 sm:py-7">
+            {articleImages.length > 0 && (
+              <div className={`grid gap-3 ${articleImages.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+                {articleImages.map((image, index) => (
+                  <img
+                    key={image}
+                    src={image}
+                    alt={`${article.title} image ${index + 1}`}
+                    className="max-h-[30rem] w-full rounded-xl border border-line object-cover"
+                  />
                 ))}
-              </ul>
-            </section>
+              </div>
+            )}
+            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-ink-secondary sm:text-lg sm:leading-8">
+              {article.excerpt}
+            </p>
+            {article.tags.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {article.tags.map((tag) => (
+                  <span key={tag} className="rounded-full bg-surface-secondary px-3 py-1 text-xs font-medium text-ink-secondary">
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
@@ -132,7 +176,11 @@ export function ArticleView({
                 <MessageCircle className="h-4 w-4" />
                 {article.comments}
               </button>
-              <button type="button" className="btn-ghost px-3 text-sm">
+              <button
+                type="button"
+                className="btn-ghost px-3 text-sm"
+                onClick={() => void onShare(article)}
+              >
                 <Share2 className="h-4 w-4" />
                 <span className="hidden sm:inline">Share</span>
               </button>
@@ -221,6 +269,17 @@ export function ArticleView({
           </section>
         </article>
       </main>
+
+      <ConfirmDialog
+        open={showDeleteConfirmation}
+        title="Delete this post?"
+        description={`“${article.title}” and its comments, likes, and bookmarks will be permanently removed.`}
+        confirmLabel="Delete Post"
+        destructive
+        isLoading={isDeletingArticle}
+        onConfirm={confirmDeleteArticle}
+        onCancel={() => setShowDeleteConfirmation(false)}
+      />
     </ThemeWrapper>
   );
 }

@@ -2,7 +2,12 @@ import { useState, useEffect } from "react";
 import { Routes, Route, useNavigate, useParams } from "react-router-dom";
 import * as storage from "../utils/storage";
 import { supabase } from "../utils/supabase";
-import { fetchNewsletters, createNewsletter } from "../utils/newsletters";
+import {
+  createNewsletter,
+  deleteNewsletter,
+  fetchNewsletters,
+  updateNewsletter,
+} from "../utils/newsletters";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { auth } from "../utils/auth";
 import {
@@ -16,7 +21,7 @@ import {
 import { LandingView } from "./newsletter/LandingView";
 import { LoginView } from "./newsletter/LoginView";
 import { SignupView } from "./newsletter/SignupView";
-import { CreatePostView } from "./newsletter/CreatePostView";
+import { PostEditorView } from "./newsletter/PostEditorView";
 import { ArticleView } from "./newsletter/ArticleView";
 import { HomeView } from "./newsletter/HomeView";
 import { ProfileView } from "./newsletter/ProfileView";
@@ -52,9 +57,44 @@ interface ArticleViewWrapperProps {
   bookmarkingPosts: Set<string>;
   isSubmittingComment: boolean;
   deletingCommentId: string | null;
-  setCurrentView: (view: string) => void;
+  isDataLoaded: boolean;
+  currentUserId: string | null;
+  handleDeletePost: (postId: string) => Promise<boolean>;
+  isDeletingPost: boolean;
+  handleShare: (newsletter: Newsletter) => Promise<void>;
   accountSettings: AccountSettings;
   setAccountSettings: (settings: AccountSettings) => void;
+}
+
+interface EditPostRouteProps {
+  newsletters: Newsletter[];
+  currentUserId: string | null;
+  isDataLoaded: boolean;
+  isSubmitting: boolean;
+  onUpdate: (postId: string, post: NewPostData) => Promise<void>;
+  accountSettings: AccountSettings;
+  setAccountSettings: (settings: AccountSettings) => void;
+}
+
+function newsletterToPostData(newsletter: Newsletter): NewPostData {
+  return {
+    title: newsletter.title,
+    category: newsletter.category,
+    excerpt: newsletter.excerpt,
+    tags: newsletter.tags.join(', '),
+    images: newsletter.images && newsletter.images.length > 0
+      ? newsletter.images
+      : newsletter.image && !newsletter.image.includes('/api/placeholder')
+        ? [newsletter.image]
+        : [],
+  };
+}
+
+function parseTags(tags: string): string[] {
+  return tags
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean);
 }
 
 async function loadEngagementForNewsletters(
@@ -97,12 +137,20 @@ function ArticleViewWrapper({
   bookmarkingPosts,
   isSubmittingComment,
   deletingCommentId,
-  setCurrentView,
+  isDataLoaded,
+  currentUserId,
+  handleDeletePost,
+  isDeletingPost,
+  handleShare,
   accountSettings,
   setAccountSettings,
 }: ArticleViewWrapperProps) {
   const { id } = useParams<{ id: string }>();
-  const article = newsletters.find((newsletter) => newsletter.id === id) || newsletters[0];
+  const article = newsletters.find((newsletter) => newsletter.id === id);
+
+  if (!isDataLoaded) {
+    return <div className="min-h-screen flex items-center justify-center text-ink-secondary">Loading article...</div>;
+  }
 
   if (!article) {
     return <div className="min-h-screen flex items-center justify-center">Article not found.</div>;
@@ -122,7 +170,86 @@ function ArticleViewWrapper({
       isBookmarkSaving={bookmarkingPosts.has(article.id)}
       isSubmittingComment={isSubmittingComment}
       deletingCommentId={deletingCommentId}
-      setCurrentView={setCurrentView}
+      canManageArticle={currentUserId === article.authorId}
+      onDeleteArticle={handleDeletePost}
+      isDeletingArticle={isDeletingPost}
+      onShare={handleShare}
+      accountSettings={accountSettings}
+      setAccountSettings={setAccountSettings}
+    />
+  );
+}
+
+function EditPostRoute({
+  newsletters,
+  currentUserId,
+  isDataLoaded,
+  isSubmitting,
+  onUpdate,
+  accountSettings,
+  setAccountSettings,
+}: EditPostRouteProps) {
+  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const article = newsletters.find((newsletter) => newsletter.id === id);
+  const [post, setPost] = useState<NewPostData>({
+    title: '',
+    category: 'Product Updates',
+    excerpt: '',
+    tags: '',
+    images: [],
+  });
+
+  useEffect(() => {
+    if (article) setPost(newsletterToPostData(article));
+  }, [article]);
+
+  if (!isDataLoaded) {
+    return <div className="min-h-screen flex items-center justify-center text-ink-secondary">Loading post...</div>;
+  }
+
+  if (!article) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <div className="app-card max-w-md p-6 text-center">
+          <h1 className="text-xl font-semibold text-ink">Post not found</h1>
+          <button type="button" className="btn-primary mt-5 px-5" onClick={() => navigate('/')}>
+            Return Home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (article.authorId !== currentUserId) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <div className="app-card max-w-md p-6 text-center">
+          <h1 className="text-xl font-semibold text-ink">You cannot edit this post</h1>
+          <p className="mt-2 text-sm text-ink-secondary">Only the original author can make changes.</p>
+          <button
+            type="button"
+            className="btn-primary mt-5 px-5"
+            onClick={() => navigate(`/article/${article.id}`)}
+          >
+            Return to Article
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <PostEditorView
+      mode="edit"
+      post={post}
+      setPost={setPost}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void onUpdate(article.id, post);
+      }}
+      onCancel={() => navigate(`/article/${article.id}`)}
+      isSubmitting={isSubmitting}
       accountSettings={accountSettings}
       setAccountSettings={setAccountSettings}
     />
@@ -195,6 +322,9 @@ export default function NewsletterPlatform() {
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const [bookmarkingPosts, setBookmarkingPosts] = useState<Set<string>>(new Set());
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [isUpdatingPost, setIsUpdatingPost] = useState(false);
+  const [isDeletingPost, setIsDeletingPost] = useState(false);
 
   const handleViewChange = (view: string) => {
     navigate(`/${view === "home" ? "" : view}`);
@@ -222,7 +352,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     const initializeData = async () => {
       try {
         // Load all data from storage
-        const [liked, cachedBookmarks, login, signup, newslettersData, profile, settings, search] = await Promise.all([
+        const [liked, cachedBookmarks, login, signup, newslettersData, profile, settings, search, authResult] = await Promise.all([
           fetchLikedPostsForUser(),
           storage.getBookmarkedPosts(new Set()),
           storage.getLoginData({ email: "", password: "" }),
@@ -249,6 +379,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
             },
           }),
           storage.getSearchQuery(""),
+          supabase.auth.getUser(),
         ]);
         const engagement = await loadEngagementForNewsletters(newslettersData, cachedBookmarks);
 
@@ -261,6 +392,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         setUserProfile(profile);
         setAccountSettings(settings);
         setSearchQuery(search);
+        setCurrentUserId(authResult.data.user?.id || null);
       } catch (error) {
         console.error("Failed to load data from storage:", error);
         showToast('Some saved data could not be loaded. You can continue using the app.', 'warning');
@@ -360,6 +492,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     document.documentElement.classList.add("light");
     setLikedPosts(new Set());
     setBookmarkedPosts(new Set());
+    setCurrentUserId(null);
     setUserProfile({
       name: "",
       email: "",
@@ -427,6 +560,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       const result = await auth.login(loginData);
 
       if (result.success && result.user) {
+        setCurrentUserId(result.user.id);
         const profileData = result.profileData;
         const { profileCache } = await import('../utils/profileCache');
         const fallbackProfile = profileCache.getProfile(result.user.id);
@@ -475,6 +609,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       const result = await auth.signup(signupData);
 
       if (result.success && result.user) {
+        setCurrentUserId(result.user.id);
         setUserProfile({
           name: result.user.name,
           email: result.user.email,
@@ -507,6 +642,13 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     e.preventDefault();
     if (isCreatingPost) return;
 
+    const title = newPost.title.trim();
+    const content = newPost.excerpt.trim();
+    if (!title || !content) {
+      showToast('Add a title and content before publishing.', 'warning');
+      return;
+    }
+
     setIsCreatingPost(true);
     try {
       const { supabase } = await import('../utils/supabase');
@@ -535,14 +677,11 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         console.error('Profile upsert failed:', profileError);
       }
 
-      const tagsArray = newPost.tags
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter((tag) => tag.length > 0);
+      const tagsArray = parseTags(newPost.tags);
 
       const created = await createNewsletter({
-        title: newPost.title,
-        content: newPost.excerpt,
+        title,
+        content,
         category: newPost.category,
         tags: tagsArray,
         images: newPost.images,
@@ -556,7 +695,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         return;
       }
 
-      setNewsletters([created, ...newsletters]);
+      setNewsletters((current) => [created, ...current]);
       setNewPost({
         title: "",
         category: "Product Updates",
@@ -571,6 +710,89 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       showToast('Failed to create the post. Check the images and try again.', 'error');
     } finally {
       setIsCreatingPost(false);
+    }
+  };
+
+  const handleUpdatePost = async (postId: string, post: NewPostData) => {
+    if (isUpdatingPost) return;
+
+    const title = post.title.trim();
+    const content = post.excerpt.trim();
+    if (!title || !content) {
+      showToast('Add a title and content before saving.', 'warning');
+      return;
+    }
+
+    setIsUpdatingPost(true);
+    try {
+      const updated = await updateNewsletter(postId, {
+        title,
+        content,
+        category: post.category,
+        tags: parseTags(post.tags),
+        images: post.images,
+      });
+
+      if (!updated) {
+        showToast('The post could not be updated. Confirm that you are the author and try again.', 'error');
+        return;
+      }
+
+      setNewsletters((current) => current.map((newsletter) => {
+        if (newsletter.id !== postId) return newsletter;
+        return {
+          ...updated,
+          comments: newsletter.comments,
+          commentsList: newsletter.commentsList,
+        };
+      }));
+      navigate(`/article/${postId}`);
+      showToast('Post updated successfully.', 'success');
+    } catch (error) {
+      console.error('Error updating post:', error);
+      showToast('The post could not be updated. Please try again.', 'error');
+    } finally {
+      setIsUpdatingPost(false);
+    }
+  };
+
+  const handleDeletePost = async (postId: string): Promise<boolean> => {
+    if (isDeletingPost) return false;
+
+    const post = newsletters.find((newsletter) => newsletter.id === postId);
+    if (!post || post.authorId !== currentUserId) {
+      showToast('Only the original author can delete this post.', 'error');
+      return false;
+    }
+
+    setIsDeletingPost(true);
+    try {
+      const deleted = await deleteNewsletter(postId);
+      if (!deleted) {
+        showToast('The post could not be deleted. Please try again.', 'error');
+        return false;
+      }
+
+      setNewsletters((current) => current.filter((newsletter) => newsletter.id !== postId));
+      setLikedPosts((current) => {
+        const next = new Set(current);
+        next.delete(postId);
+        return next;
+      });
+      setBookmarkedPosts((current) => {
+        const next = new Set(current);
+        next.delete(postId);
+        return next;
+      });
+      navigate('/');
+      showToast('Post deleted.', 'success');
+      return true;
+    } catch (error) {
+      console.error('Error deleting post:', error);
+      showToast('The post could not be deleted. Please try again.', 'error');
+      return false;
+    } finally {
+      setIsDeletingPost(false);
     }
   };
 
@@ -620,10 +842,11 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
   };
 
   const handleShare = async (newsletter: Newsletter) => {
+    const articleUrl = `${window.location.origin}/article/${newsletter.id}`;
     const shareData = {
       title: newsletter.title,
       text: newsletter.excerpt,
-      url: window.location.href,
+      url: articleUrl,
     };
 
     if (navigator.share) {
@@ -637,7 +860,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     } else {
       try {
         await navigator.clipboard.writeText(
-          `${newsletter.title}\n${newsletter.excerpt}\n${window.location.href}`
+          `${newsletter.title}\n${newsletter.excerpt}\n${articleUrl}`
         );
         showToast('Post link copied to the clipboard.', 'success');
       } catch (error) {
@@ -719,12 +942,13 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         path="/create"
         element={
           <ProtectedRoute>
-            <CreatePostView
-              newPost={newPost}
-              setNewPost={setNewPost}
-              handleCreatePost={handleCreatePost}
+            <PostEditorView
+              mode="create"
+              post={newPost}
+              setPost={setNewPost}
+              onSubmit={handleCreatePost}
+              onCancel={() => navigate('/')}
               isSubmitting={isCreatingPost}
-              setCurrentView={handleViewChange}
               accountSettings={accountSettings}
               setAccountSettings={setAccountSettings}
             />
@@ -787,6 +1011,22 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
         }
       />
       <Route
+        path="/article/:id/edit"
+        element={
+          <ProtectedRoute>
+            <EditPostRoute
+              newsletters={newsletters}
+              currentUserId={currentUserId}
+              isDataLoaded={hasLoadedInitialData}
+              isSubmitting={isUpdatingPost}
+              onUpdate={handleUpdatePost}
+              accountSettings={accountSettings}
+              setAccountSettings={setAccountSettings}
+            />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/article/:id"
         element={
           <ProtectedRoute>
@@ -803,7 +1043,11 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
               bookmarkingPosts={bookmarkingPosts}
               isSubmittingComment={isSubmittingComment}
               deletingCommentId={deletingCommentId}
-              setCurrentView={handleViewChange}
+              isDataLoaded={hasLoadedInitialData}
+              currentUserId={currentUserId}
+              handleDeletePost={handleDeletePost}
+              isDeletingPost={isDeletingPost}
+              handleShare={handleShare}
               accountSettings={accountSettings}
               setAccountSettings={setAccountSettings}
             />

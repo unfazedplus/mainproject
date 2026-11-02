@@ -5,7 +5,7 @@ A responsive internal newsletter application for publishing company updates, dis
 ## Main Features
 
 - Supabase email/password authentication and protected application routes
-- Newsletter publishing with image uploads, categories, and tags
+- Newsletter publishing with image uploads, categories, tags, and author-only editing or deletion
 - Persistent likes, bookmarks, and comments
 - User profiles, account preferences, feedback, surveys, and task management
 - Responsive light/dark interface with PWA installation and offline support

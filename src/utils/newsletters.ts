@@ -19,6 +19,14 @@ interface NewsletterRow {
   author_id?: string;
 }
 
+export interface NewsletterContentInput {
+  title: string;
+  content: string;
+  category: string;
+  tags: string[];
+  images: string[];
+}
+
 function mapNewsletterRow(row: NewsletterRow): Newsletter {
   return {
     id: row.id,
@@ -55,12 +63,7 @@ export async function fetchNewsletters(): Promise<Newsletter[]> {
   return (data || []).map(mapNewsletterRow);
 }
 
-export async function createNewsletter(input: {
-  title: string;
-  content: string;
-  category: string;
-  tags: string[];
-  images: string[];
+export async function createNewsletter(input: NewsletterContentInput & {
   authorId: string;
   authorName: string;
   authorRole: string;
@@ -88,4 +91,45 @@ export async function createNewsletter(input: {
   }
 
   return mapNewsletterRow(data);
+}
+
+export async function updateNewsletter(
+  newsletterId: string,
+  input: NewsletterContentInput,
+): Promise<Newsletter | null> {
+  const { data, error } = await supabase
+    .from('newsletters')
+    .update({
+      title: input.title,
+      content: input.content,
+      category: input.category,
+      tags: input.tags,
+      images: input.images,
+      image: input.images.length > 0 ? input.images[0] : '/api/placeholder/400/200',
+    })
+    .eq('id', newsletterId)
+    .select()
+    .single();
+
+  if (error) {
+    console.error('Failed to update newsletter:', error);
+    return null;
+  }
+
+  return mapNewsletterRow(data);
+}
+
+export async function deleteNewsletter(newsletterId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('newsletters')
+    .delete()
+    .eq('id', newsletterId)
+    .select('id');
+
+  if (error) {
+    console.error('Failed to delete newsletter:', error);
+    return false;
+  }
+
+  return (data || []).length === 1;
 }
