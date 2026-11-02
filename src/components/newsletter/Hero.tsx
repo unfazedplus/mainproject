@@ -1,20 +1,40 @@
 import { ArrowRight, MessageCircle, TrendingUp, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import type { PlatformStats } from '../../types/newsletter';
+import type { Newsletter, PlatformStats } from '../../types/newsletter';
 import { formatMetric } from '../../utils/statistics';
 import { Logo } from '../Logo';
 
 interface HeroProps {
   stats: PlatformStats;
+  latestNewsletter: Newsletter | null;
+  isLoadingLatest: boolean;
+  isSignedIn: boolean;
 }
 
-export function Hero({ stats }: HeroProps) {
+function getAuthorInitials(author: string): string {
+  return author
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((name) => name[0]?.toUpperCase())
+    .join('') || 'SN';
+}
+
+export function Hero({ stats, latestNewsletter, isLoadingLatest, isSignedIn }: HeroProps) {
   const navigate = useNavigate();
+  const latestImage = latestNewsletter?.images?.find(Boolean)
+    || (latestNewsletter?.image && !latestNewsletter.image.includes('/api/placeholder')
+      ? latestNewsletter.image
+      : null);
   const metrics = [
     { icon: Users, value: formatMetric(stats.activeStaff), label: 'Staff members' },
     { icon: MessageCircle, value: formatMetric(stats.publishedPosts), label: 'Posts shared' },
     { icon: TrendingUp, value: `${stats.engagementRate}%`, label: 'Engagement' },
   ];
+  const openLatestNewsletter = () => {
+    if (!latestNewsletter) return;
+    navigate(isSignedIn ? `/article/${latestNewsletter.id}` : '/login');
+  };
 
   return (
     <section className="flex flex-1 flex-col bg-surface-secondary">
@@ -74,22 +94,72 @@ export function Hero({ stats }: HeroProps) {
               <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700 dark:bg-green-950/40 dark:text-green-300">Live</span>
             </div>
 
-            <div className="rounded-xl border border-line bg-surface-secondary p-3 sm:p-5">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-500 text-sm font-bold text-white">SC</div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-ink">Sarah Chen</p>
-                  <p className="text-xs text-ink-muted">Product team · 2 hours ago</p>
+            {isLoadingLatest ? (
+              <div className="animate-pulse rounded-xl border border-line bg-surface-secondary p-3 sm:p-5" aria-label="Loading latest newsletter">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-full bg-surface-tertiary" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 w-28 rounded bg-surface-tertiary" />
+                    <div className="h-3 w-40 rounded bg-surface-tertiary" />
+                  </div>
                 </div>
+                <div className="mt-5 h-6 w-4/5 rounded bg-surface-tertiary" />
+                <div className="mt-3 h-4 w-full rounded bg-surface-tertiary" />
+                <div className="mt-2 h-4 w-3/4 rounded bg-surface-tertiary" />
               </div>
-              <h2 className="mt-4 text-lg font-bold tracking-tight text-ink sm:mt-5 sm:text-2xl">Q1 product roadmap and upcoming releases</h2>
-              <p className="mt-3 text-sm leading-6 text-ink-secondary">A clear overview of the priorities, milestones, and improvements the team is shipping next.</p>
-              <div className="mt-4 flex flex-wrap gap-2 sm:mt-5">
-                {['Roadmap', 'Product', 'Team update'].map((tag) => (
-                  <span key={tag} className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-secondary">{tag}</span>
-                ))}
+            ) : latestNewsletter ? (
+              <button
+                type="button"
+                onClick={openLatestNewsletter}
+                className="w-full overflow-hidden rounded-xl border border-line bg-surface-secondary text-left transition hover:border-orange-300 hover:shadow-custom focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+                aria-label={`Open latest newsletter: ${latestNewsletter.title}`}
+              >
+                {latestImage && (
+                  <img
+                    src={latestImage}
+                    alt=""
+                    className="h-32 w-full border-b border-line object-cover sm:h-40"
+                  />
+                )}
+                <div className="p-3 sm:p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 text-sm font-bold text-white">
+                      {getAuthorInitials(latestNewsletter.author)}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-ink">{latestNewsletter.author}</p>
+                      <p className="truncate text-xs text-ink-muted">
+                        {latestNewsletter.role || latestNewsletter.category} · {latestNewsletter.date}
+                      </p>
+                    </div>
+                  </div>
+                  <h2 className="mt-4 line-clamp-2 text-lg font-bold tracking-tight text-ink sm:mt-5 sm:text-2xl">
+                    {latestNewsletter.title}
+                  </h2>
+                  <p className="mt-3 line-clamp-3 text-sm leading-6 text-ink-secondary">
+                    {latestNewsletter.excerpt}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2 sm:mt-5">
+                    {(latestNewsletter.tags.length > 0 ? latestNewsletter.tags.slice(0, 3) : [latestNewsletter.category]).map((tag) => (
+                      <span key={tag} className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-secondary">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-orange-600">
+                    {isSignedIn ? 'Read latest update' : 'Sign in to read'}
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </button>
+            ) : (
+              <div className="rounded-xl border border-dashed border-line bg-surface-secondary p-6 text-center sm:p-8">
+                <p className="font-semibold text-ink">No updates published yet</p>
+                <p className="mt-2 text-sm leading-6 text-ink-secondary">
+                  The latest company newsletter will appear here once it is published.
+                </p>
               </div>
-            </div>
+            )}
 
             <div className="mt-4 grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-line p-3 sm:p-4">

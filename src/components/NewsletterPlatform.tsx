@@ -917,6 +917,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
     { icon: MessageCircle, label: "Discussions", value: formatMetric(platformStats.discussions), change: "Live" },
     { icon: TrendingUp, label: "Engagement", value: `${platformStats.engagementRate}%`, change: "Live" },
   ];
+  const latestPublishedNewsletter = newsletters.find((newsletter) => newsletter.published !== false) || null;
 
   const commonProps = {
     newsletters,
@@ -950,7 +951,14 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
       />
       <Route
         path="/landing"
-        element={<LandingView stats={platformStats} />}
+        element={
+          <LandingView
+            stats={platformStats}
+            latestNewsletter={latestPublishedNewsletter}
+            isLoadingLatest={!hasLoadedInitialData}
+            isSignedIn={currentUserId !== null}
+          />
+        }
       />
       <Route
         path="/login"
