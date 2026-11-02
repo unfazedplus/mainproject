@@ -8,6 +8,16 @@ export default defineConfig({
   server: { 
     port: 3001
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'supabase-vendor': ['@supabase/supabase-js'],
+        },
+      },
+    },
+  },
   plugins: [
     tailwindcss(),
     react(),

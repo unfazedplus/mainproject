@@ -6,7 +6,6 @@ import { Sidebar } from "./Sidebar";
 import { TipCharacter } from "./TipCharacter";
 import { Footer } from "../Footer";
 import ThemeWrapper from "../ThemeWrapper";
-import "../../styles/tailwindcss.css"
 import type { Newsletter, StatItem, ViewType, AccountSettings } from "../../types/newsletter";
 
 interface HomeViewProps {

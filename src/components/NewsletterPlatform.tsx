@@ -21,7 +21,6 @@ import {
   setPostBookmark,
 } from "../utils/engagement";
 import { useToast } from "../hooks/useToast";
-import "../styles/tailwindcss.css";
 import "../styles/pwa.css";
 
 import type {
