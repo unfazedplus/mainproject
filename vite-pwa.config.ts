@@ -1,7 +1,9 @@
-import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
+import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
 
 export const pwaConfig = VitePWA({
   registerType: 'autoUpdate',
+  manifestFilename: 'manifest.json',
   workbox: {
     globPatterns: ['**/*.{js,css,html,ico,png,svg,json,vue,txt,woff2}'],
     runtimeCaching: [
@@ -30,34 +32,8 @@ export const pwaConfig = VitePWA({
       }
     ]
   },
-  includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
-  manifest: {
-    name: 'Staff Newsletter Platform',
-    short_name: 'Newsletter',
-    description: 'Stay connected with company updates and team news',
-    theme_color: '#f97316',
-    background_color: '#ffffff',
-    display: 'standalone',
-    orientation: 'portrait',
-    scope: '/',
-    start_url: '/',
-    icons: [
-      {
-        src: 'icons/icon-192x192.png',
-        sizes: '192x192',
-        type: 'image/png'
-      },
-      {
-        src: 'icons/icon-512x512.png',
-        sizes: '512x512',
-        type: 'image/png'
-      },
-      {
-        src: 'icons/icon-512x512.png',
-        sizes: '512x512',
-        type: 'image/png',
-        purpose: 'any maskable'
-      }
-    ]
-  }
+  includeAssets: ['icons/app-icon.svg', 'icons/apple-touch-icon.png'],
+  manifest: JSON.parse(
+    readFileSync(new URL('./public/manifest.json', import.meta.url), 'utf8')
+  ) as Partial<ManifestOptions>
 });

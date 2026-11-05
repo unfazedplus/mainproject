@@ -39,7 +39,7 @@ export function LoginView({
         {/* Back button */}
         <button 
           onClick={() => navigate('/landing')} 
-          className="icon-button absolute left-4 top-4 z-10 sm:left-6 sm:top-6" aria-label="Back"
+          className="icon-button absolute left-4 top-4 z-20 sm:left-6 sm:top-6" aria-label="Back"
         >
          <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>

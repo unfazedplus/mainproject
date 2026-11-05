@@ -184,6 +184,14 @@ npm run build
 
 ## 📱 Platform-Specific Features
 
+### Launch Appearance
+- The splash background uses the app's deep slate theme (`#0b1220`), with no orange.
+- Launch and install icons use the complete header logo from `src/components/Logo.tsx`, including its wordmark, centered without stretching on a subtle slate/teal background.
+- `public/icons/app-icon.svg` is the vector master; standard 192×192 and 512×512 PNGs keep the logo sharp, with a dedicated 512×512 maskable icon and a 180×180 Apple touch icon. The full logo fits inside the maskable safe-zone circle (40% of the icon width in radius).
+- `public/manifest.json` is shared by both Vite PWA configurations so launch colors and icon paths cannot drift.
+- To regenerate icons, run `npm run dev` and open `http://localhost:3001/generate-pwa-icons.html`, then save the downloads into `public/icons/`.
+- Browsers control the native splash layout and cache installed-app metadata. Existing installations may need to be removed and reinstalled after deployment to show the refreshed splash and icons.
+
 ### iOS Safari
 - Add to Home Screen support
 - Splash screen configuration

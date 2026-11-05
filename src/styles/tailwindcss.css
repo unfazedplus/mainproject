@@ -311,9 +311,7 @@ textarea:focus-visible {
 }
 
 .auth-background {
-  background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--color-orange-500) 10%, transparent), transparent 30rem),
-    var(--color-surface-secondary);
+  background: var(--color-surface-secondary);
 }
 
 @media (max-width: 640px) {

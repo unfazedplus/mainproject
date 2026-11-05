@@ -1,6 +1,7 @@
 import { Moon, Sun } from 'lucide-react';
 import { useEffect } from 'react';
 import type { AccountSettings } from '../types/newsletter';
+import { applyDocumentTheme } from '../utils/theme';
 
 interface ThemeToggleProps {
   accountSettings: AccountSettings;
@@ -19,9 +20,7 @@ export function ThemeToggle({ accountSettings, setAccountSettings, className = '
   };
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove('light', 'dark');
-    root.classList.add(accountSettings.theme);
+    applyDocumentTheme(accountSettings.theme);
     localStorage.setItem('theme', accountSettings.theme);
   }, [accountSettings.theme]);
 

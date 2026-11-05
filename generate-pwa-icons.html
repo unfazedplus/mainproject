@@ -1,57 +1,63 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>PWA Icon Generator</title>
-</head>
-<body>
-    <h2>PWA Icon Generator</h2>
-    <canvas id="canvas192" width="192" height="192" style="border: 1px solid #ccc; margin: 10px;"></canvas>
-    <canvas id="canvas512" width="512" height="512" style="border: 1px solid #ccc; margin: 10px;"></canvas>
-    <br>
-    <button onclick="generateIcons()">Generate Icons</button>
-    <button onclick="downloadIcon(192)">Download 192x192</button>
-    <button onclick="downloadIcon(512)">Download 512x512</button>
-
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NewsApp Icon Generator</title>
+    <style>
+      body { margin: 0; padding: 40px; background: #0b1220; color: #f8fafc; font-family: system-ui, sans-serif; }
+      p { color: #94a3b8; max-width: 560px; line-height: 1.6; }
+      #previews { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 24px; }
+      canvas { display: block; width: 128px; height: 128px; border-radius: 24px; margin-bottom: 16px; }
+      a { color: #5eead4; display: block; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>NewsApp icons</h1>
+    <p>The complete header logo, including its wordmark, stays centered and proportional inside the maskable safe zone. Standard 192px and 512px PWA icons and a 180px Apple touch icon are rendered from the vector master.</p>
+    <div id="previews"></div>
+    <p id="status" role="status">Rendering icons…</p>
     <script>
-        function generateIcons() {
-            generateIcon(192);
-            generateIcon(512);
+      const source = new Image();
+
+      source.onload = () => {
+        const variants = [
+          { size: 192, filename: 'app-icon-192.png' },
+          { size: 512, filename: 'app-icon-512.png' },
+          { size: 512, filename: 'app-icon-maskable-512.png' },
+          { size: 180, filename: 'apple-touch-icon.png' },
+        ];
+
+        for (const { size, filename } of variants) {
+          const highResolution = document.createElement('canvas');
+          highResolution.width = highResolution.height = size * 4;
+          highResolution.getContext('2d').drawImage(source, 0, 0, size * 4, size * 4);
+
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = size;
+          const context = canvas.getContext('2d');
+          context.imageSmoothingEnabled = true;
+          context.imageSmoothingQuality = 'high';
+          context.drawImage(highResolution, 0, 0, size, size);
+
+          const download = document.createElement('a');
+          download.download = filename;
+          download.href = canvas.toDataURL('image/png');
+          download.textContent = `${filename} (${size} × ${size})`;
+
+          const preview = document.createElement('div');
+          preview.append(canvas, download);
+          document.getElementById('previews').append(preview);
         }
 
-        function generateIcon(size) {
-            const canvas = document.getElementById(`canvas${size}`);
-            const ctx = canvas.getContext('2d');
-            
-            // Clear canvas
-            ctx.clearRect(0, 0, size, size);
-            
-            // Background
-            ctx.fillStyle = '#f97316';
-            ctx.fillRect(0, 0, size, size);
-            
-            // White circle
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(size/2, size/2, size/3, 0, 2 * Math.PI);
-            ctx.fill();
-            
-            // Newsletter icon (simplified)
-            ctx.fillStyle = '#f97316';
-            ctx.font = `${size/4}px Arial`;
-            ctx.textAlign = 'center';
-            ctx.fillText('N', size/2, size/2 + size/12);
-        }
+        document.getElementById('status').textContent = 'Save the generated PNGs into public/icons/.';
+      };
 
-        function downloadIcon(size) {
-            const canvas = document.getElementById(`canvas${size}`);
-            const link = document.createElement('a');
-            link.download = `icon-${size}x${size}.png`;
-            link.href = canvas.toDataURL();
-            link.click();
-        }
+      source.onerror = () => {
+        document.getElementById('status').textContent = 'Run npm run dev and open /generate-pwa-icons.html to load the vector master.';
+      };
 
-        // Generate icons on load
-        window.onload = generateIcons;
+      source.src = './icons/app-icon.svg';
     </script>
-</body>
+  </body>
 </html>

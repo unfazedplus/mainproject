@@ -44,12 +44,12 @@ export function SignupView({
   return (
     <ThemeWrapper>
       <div className="auth-background flex min-h-screen flex-col">
-        <div className="relative flex flex-1 items-center justify-center px-3 py-6 sm:px-6 sm:py-10">
+        <div className="relative flex flex-1 items-start justify-center px-3 pb-6 pt-16 sm:px-6 sm:pb-10 sm:pt-20">
         
         {/* Back button */}
         <button 
           onClick={() => navigate('/landing')} 
-          className="icon-button absolute left-4 top-4 z-10 sm:left-6 sm:top-6" aria-label="Back"
+          className="icon-button absolute left-4 top-4 z-20 sm:left-6 sm:top-6" aria-label="Back"
         >
           <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>

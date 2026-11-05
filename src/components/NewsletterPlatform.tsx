@@ -21,6 +21,7 @@ import {
   setPostBookmark,
 } from "../utils/engagement";
 import { useToast } from "../hooks/useToast";
+import { applyDocumentTheme } from "../utils/theme";
 import "../styles/pwa.css";
 
 import type {
@@ -449,9 +450,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
 
   // Initialize theme on app start
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove("light", "dark");
-    root.classList.add(accountSettings.theme);
+    applyDocumentTheme(accountSettings.theme);
   }, [accountSettings.theme]);
 
   // Update storage when state changes
@@ -533,8 +532,7 @@ const fetchLikedPostsForUser = async (): Promise<Set<string>> => {
 
   const handleLogout = async () => {
     await auth.logout();
-    document.documentElement.classList.remove("dark");
-    document.documentElement.classList.add("light");
+    applyDocumentTheme("light");
     setLikedPosts(new Set());
     setBookmarkedPosts(new Set());
     setCurrentUserId(null);

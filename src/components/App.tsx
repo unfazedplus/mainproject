@@ -3,7 +3,6 @@ import NewsletterPlatform from './NewsletterPlatform';
 import { ErrorBoundary } from './ErrorBoundary';
 import { InstallPrompt } from './InstallPrompt';
 import { OfflineIndicator } from './OfflineIndicator';
-import { PWAStatus } from './PWAStatus';
 import { ToastProvider } from './ToastProvider';
 
 const App = () => {
@@ -21,7 +20,6 @@ const App = () => {
       </Routes>
       <InstallPrompt />
       <OfflineIndicator />
-      <PWAStatus />
     </ToastProvider>
   );
 };

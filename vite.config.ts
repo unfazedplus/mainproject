@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync } from 'node:fs'
+import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -24,6 +25,8 @@ export default defineConfig({
 	VitePWA({
       mode: process.platform === 'android' ? 'development' : 'production',
       registerType: 'autoUpdate',
+      manifestFilename: 'manifest.json',
+      includeAssets: ['icons/app-icon.svg', 'icons/apple-touch-icon.png'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
         skipWaiting: true,
@@ -32,28 +35,9 @@ export default defineConfig({
       devOptions: {
         enabled: true
       },
-      manifest: {
-        name: 'Company Newsletter App',
-        short_name: 'NewsApp',
-        description: 'Stay connected with company updates and team news',
-        theme_color: '#f97316',
-        background_color: '#ffffff',
-        display: 'standalone',
-        start_url: '/',
-        scope: '/',
-        icons: [
-          {
-            src: 'faviconV2.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: 'faviconV2.png',
-            sizes: '512x512',
-            type: 'image/png'
-          }
-        ]
-      }
+      manifest: JSON.parse(
+        readFileSync(new URL('./public/manifest.json', import.meta.url), 'utf8')
+      ) as Partial<ManifestOptions>
     })
   ],
 })
